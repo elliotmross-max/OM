@@ -33,6 +33,8 @@ def help_(ident):
           leaf('Browser','On the same Wi-Fi, open','move.local:7700','/remote-ui','to browse and edit every control.'),
           leaf('CPU! message','A CPU limit protects Move.',
                'A heavy effect then passes the dry signal. Turn a setting down.' if ident=='om_fx' else 'A heavy instrument then drops its oldest notes.')]
+    if ident=='om_fx':kids.append(leaf('Pads','Hold Move\'s pads to play Touch Pad FX, Scratch Deck and effects with a Hold, Freeze or Stop.'))
+    if ident=='om_instruments':kids.append(leaf('DX voices','Twin Operators can browse your own DX7 voice library with DX Type, Bank and Voice.'))
     if ident=='om_drums':kids.append(leaf('Pads','Use on a drum track. Kick, snare, clap, hat, tom and cymbal have their own pages.'))
     return dict(title=name,children=kids)
 

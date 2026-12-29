@@ -1,6 +1,6 @@
 # Builds the three OM modules around the compiled plugin engines.  --x86 is not possible: engines are ARM64.
 import json,os,re,shutil,subprocess,sys,tarfile,pathlib
-import storemeta
+import storemeta,padmap
 from functools import lru_cache
 P=pathlib.Path
 here=P(__file__).parent.resolve()
@@ -9,7 +9,7 @@ import names,knobs,cats,presets,more
 STAGE=P(__import__('os').environ.get('OM_PORTS_BUILT','/home/claude/rh/stage'));PORTSRC=P(__import__('os').environ.get('OM_PORTS_SRC','/home/claude/rh/src'))
 PORTNAMES=json.load(open(here.parent/'gc/portnames.json'))
 G=P(__import__('os').environ.get('OM_ENGINES','/home/claude/greasycratez'))
-VERSION='0.7.4'
+VERSION='0.7.5'
 BUILT=__import__('time').strftime('%Y-%m-%dT%H:%M:%SZ',__import__('time').gmtime())
 def run(*a):return subprocess.run(a,check=True,capture_output=True,text=True).stdout
 AUDIT=json.load(open(here.parent/'gc/audit.json'))
@@ -68,6 +68,9 @@ class Bank:
         k=self.n;self.n+=1
         have=params if params is not None else info(repo)
         locks=held(repo,have);fixed={i for i,_ in locks}
+        if repo in padmap.KNOBS:
+            byname={p['n']:i for i,p in have.items()};six=[byname[n] for n in padmap.KNOBS[repo]]
+        if repo in padmap.EXTRA:own=padmap.EXTRA[repo]
         six=[i for i in dict.fromkeys(six) if i in have and i not in fixed][:6]
         rest=[i for i,p in have.items() if i not in six and i not in fixed and not HIDE.search(p['n']) and p['n'].strip() and len(p.get('opt') or [0,0])>1]
         listed=six+rest[:limit-len(six)]
@@ -86,6 +89,8 @@ class Bank:
             else:entries.append(f'{{{i},{cstr(text(p["n"]))},0,0,0}}')
         def sets(name,pairs):
             self.code.append(f'static const Set {name}[]={{{",".join("{%d,%.5ff}"%q for q in pairs) or "{0,0}"}}};')
+        if repo=='operatorz':       # the DX voice library goes first, so it sits on the knobs
+            entries=['{590,"DX Type",-1,0,0}','{34,"DX Bank",-2,0,0}','{35,"DX Voice",-3,0,0}']+[e for e in entries if not e.startswith(('{34,','{35,','{590,'))]
         self.code.append(f'static const Param q{k}[]={{{",".join(entries) or "{0,0,0,0,0}"}}};')
         sets(f'l{k}',locks)
         starts=list(names.START.get(repo,{}).items());sets(f's{k}',starts)
@@ -105,12 +110,12 @@ class Bank:
             self.code.append(f'static const short h{k}[]={{{",".join(map(str,show))}}};')
         if file is None:file=f'plugins/{repo}/{repo}.so' if (G/repo/'Content').is_dir() else f'plugins/{repo}.so'
         trim=TRIMS.get(f'{self.module}/{ident}',1.0);pages=int(repo==names.DRUMS)
-        self.rows.append((cat,label,f'{{{cstr(label)},{cstr(file)},{cstr(ident)},{{cat}},{program},{len(six)},{len(entries)},q{k},{len(locks)},l{k},{len(starts)},s{k},{len(plist)},r{k},{trim:.4f}f,{pages},{len(show)},{f"h{k}" if show else 0}}},'))
+        self.rows.append((cat,label,f'{{{cstr(label)},{cstr(file)},{cstr(ident)},{{cat}},{program},{6 if repo=='operatorz' else len(six)},{len(entries)},q{k},{len(locks)},l{k},{len(starts)},s{k},{len(plist)},r{k},{trim:.4f}f,{pages},{len(show)},{f"h{k}" if show else 0},{int(repo in padmap.EXTRA)}}},'))
     def header(self,order):
         rows=sorted(self.rows,key=lambda r:(order.index(r[0]),order[0] and self.rank(r)))
         return ('typedef struct {int i;const char*name;int n;const char*const*opts;const float*vals;} Param;\n'
          'typedef struct {int i;float v;} Set;\ntypedef struct {const char*name;int n;const Set*set;} Preset;\n'
-         'typedef struct {const char*name,*file,*id;int cat,program,knobs,nparams;const Param*params;int nlocks;const Set*locks;int nstarts;const Set*starts;int npresets;const Preset*presets;float trim;int pages;int nshow;const short*show;} Row;\n'
+         'typedef struct {const char*name,*file,*id;int cat,program,knobs,nparams;const Param*params;int nlocks;const Set*locks;int nstarts;const Set*starts;int npresets;const Preset*presets;float trim;int pages;int nshow;const short*show;int extra;} Row;\n'
          +'\n'.join(self.code)+'\n#define NCAT %d\nstatic const char*const categories[]={%s};\nstatic const Row bank[]={\n'%(len(order),','.join(map(cstr,order)))
          +'\n'.join(r[2].replace('{cat}',str(order.index(r[0]))) for r in rows)+'\n};\n')
     def rank(self,r):
@@ -121,7 +126,7 @@ def category(table,label):
     for c,members in table.items():
         if label in members:return c
     sys.exit(f'{label} is in no category')
-OURS=dict(om_sampler=['Tone','Attack','Decay','Release','Warmth','Dynamics'],om_acoustic=['Tone','Ring','Position','Body','Attack','Release'])
+OURS=dict(om_press=['Tone','Colour','Pressure','Attack','Release','Echo'],om_sampler=['Tone','Attack','Decay','Release','Warmth','Dynamics'],om_acoustic=['Tone','Ring','Position','Body','Attack','Release'])
 def own_params(engine):
     out={i:{'i':i,'n':n} for i,n in enumerate(OURS[engine])}
     if engine=='om_acoustic':out[6]={'i':6,'n':'Noise'}
@@ -151,7 +156,10 @@ def rows(which):
         for p,(cat,label) in PORT_SYNTHS.items():
             bank.add(label,'port-'+p,slug(label),0,plain('port-'+p),cat,file=f'plugins/port-{p}/port-{p}.so',own=port_presets(p))
             bank.repos.append('port-'+p)
-        order=list(cats.INSTRUMENTS)+['Voices']
+        # the pad synth is in a category of its own at the very end, so no earlier sound moves to another row
+        cats.INSTRUMENTS.pop('Pressure Play',None)
+        bank.add('Pressure Synth','om_press',slug('Pressure Synth'),-1,range(6),'Pressure Play',params=own_params('om_press'),file='plugins/om_press.so')
+        order=list(cats.INSTRUMENTS)+['Voices','Pressure Play']
     elif which=='om_fx':
         extra={r:l for members in more.EFFECTS.values() for r,l in members.items()}
         for c,members in more.EFFECTS.items():cats.EFFECTS[c]=cats.EFFECTS.get(c,[])+list(members.values())
@@ -160,7 +168,12 @@ def rows(which):
             m=meta(repo);six=[k['parameter'] for k in m.get('knobs',[])+m.get('shiftKnobs',[])] or list(info(repo))[1:7]
             own=more.PRESETS.get(repo)
             bank.add(label,repo,slug(label),0 if own else -1,six,category(cats.EFFECTS,label),own=own);bank.repos.append(repo)
-        order=list(cats.EFFECTS)
+        # in a category of its own at the very end, so no earlier effect moves to another row.
+        # Its automatic fills stay off: it scratches only while a pad is held.
+        cats.EFFECTS.pop('Scratch',None);LOCKS['chirpz']={'Fill':'Off'};more.SKIP['Scratch Deck']=(25,[17])
+        m=meta('chirpz');at={p['n']:i for i,p in info('chirpz').items()}
+        bank.add('Scratch Deck','chirpz',slug('Scratch Deck'),-1,[at[n] for n in ('Pattern','Reach','Rate','Grab','Cue','Scratch')],'Scratch');bank.repos.append('chirpz')
+        order=list(cats.EFFECTS)+['Scratch']
     else:
         repo=names.DRUMS;index={p['n']:i for i,p in info(repo).items()}
         for n,label in enumerate(KITS):bank.add(label,repo,'kit-%d'%(n+1),n,[index[w] for w in KIT_KNOBS],'Kits',limit=80)
@@ -208,18 +221,36 @@ def main():
             if (G/r/'Content').is_dir():       # sample engines look for their files beside the nearest plugin.json
                 where=where/r;where.mkdir(exist_ok=True)
                 shutil.copytree(G/r/'Content',where/'Content');shutil.copy(G/r/'plugin.json',where)
-            shutil.copy(G/'_build'/(r+'.so'),where)
+            patched=here/'engines'/r/(r+'.so')
+            shutil.copy(patched if patched.is_file() else G/'_build'/(r+'.so'),where/(r+'.so'))
         if ident=='om_instruments':
             run(sys.executable,'-m','ziglang','cc','-target','aarch64-linux-gnu.2.31','-mcpu=cortex_a72','-O3','-ffast-math','-shared','-fPIC','-fvisibility=hidden',str(here/'engines/om_acoustic.c'),'-o',str(root/'plugins/om_acoustic.so'),'-lm')
+            run(sys.executable,'-m','ziglang','cc','-target','aarch64-linux-gnu.2.31','-mcpu=cortex_a72','-O3','-ffast-math','-shared','-fPIC','-fvisibility=hidden',str(here/'engines/om_press.c'),'-o',str(root/'plugins/om_press.so'),'-lm')
             s=root/'plugins/om_sampler';s.mkdir()
             run(sys.executable,'-m','ziglang','cc','-target','aarch64-linux-gnu.2.31','-mcpu=cortex_a72','-O3','-ffast-math','-shared','-fPIC','-fvisibility=hidden',str(here/'engines/om_sampler.c'),'-o',str(s/'om_sampler.so'),'-lm','-ldl')
             for f in sorted((here/'samples').glob('*.omsb')):shutil.copy(f,s)
             (s/'SAMPLES.txt').write_text('Recordings: VSCO 2 Community Edition by Versilian Studios, CC0 1.0 (public domain).\nhttps://github.com/sgossner/VSCO-2-CE\n')
+        lines=[]
+        if fx:
+            byname=lambda r:{p['n']:i for i,p in info(r).items()}
+            for r,(x,y) in padmap.XY.items():n=byname(r);lines.append(f'{{"{r}",{n[x]},{n[y]},0,{{{{0,0}}}}}}')
+            for r,acts in padmap.HOLD.items():
+                n=byname(r);lines.append(f'{{"{r}",-1,-1,{len(acts)},{{'+','.join(f'{{{n[a]},{float(v)}f}}' for a,v in acts)+'}}')
+        (root/'pads.h').write_text(',\n'.join(lines)+'\n')
         (root/'bank.h').write_text(table)
         # browser page for Schwung's Remote UI: every sound by category, and all of its controls
         cats_=json.loads('['+re.search(r'categories\[\]=\{(.*?)\};',table).group(1)+']')
         sounds=[[n,int(c)] for n,c in re.findall(r'^\{"([^"]*)","[^"]*","[^"]*",(\d+),',table,re.M)]
         assert len(sounds)==count
+        # each sound that has its engine's own screen is told which one
+        worn={}
+        for n,f in re.findall(r'^\{"([^"]*)","([^"]*)"',table,re.M):
+            engine=pathlib.Path(f).stem;art=here.parent/'skins'/engine
+            if (art/'skin.json').is_file():
+                worn[n]=engine
+                if not (root/'skins'/engine).exists():shutil.copytree(art,root/'skins'/engine)
+        for s in sounds:
+            if s[0] in worn:s.append(worn[s[0]])
         (root/'web_ui.html').write_text((here/'web/web_ui.html').read_text().replace('__CATALOG__',json.dumps(dict(title=name.upper(),cats=cats_,sounds=sounds),separators=(',',':'))))
         run('aarch64-linux-gnu-gcc','-std=gnu11','-O2','-shared','-fPIC','-Wall','-Wno-unused-parameter',str(here/'host_gc.c'),'-o',str(root/'dsp.so'),'-DFX=%d'%fx,'-DBUILT="%s"'%BUILT,*(['-DLAYOUT="drums"','-DDRUMS=1'] if ident=='om_drums' else ['-DLAYOUT="chromatic"'] if ident=='om_instruments' else []),'-I'+str(root),'-I'+str(here),'-pthread','-ldl','-lm')
         if fx:shutil.copy(root/'dsp.so',root/(ident+'.so'))

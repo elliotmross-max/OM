@@ -54,6 +54,7 @@ typedef struct {
  float load,ceiling;int hot,rest,trips,cool,bad;unsigned stamp,held[128];time_t born;
  int au_note,au_left;
  char pending[4096];     /* saved state waiting for its engine to load */
+ atomic_uint pads;atomic_int last_pad;uint32_t pad_was,pad_on;int pad_row,pad_at;AEffect*pad_fx;float pad_keep[4];
 } State;
 static intptr_t master(AEffect *e,int32_t op,int32_t i,intptr_t v,void*p,float f){
  switch(op){case 1:return 2400;case 7:return (intptr_t)&timeinfo;case 16:return 44100;case 17:return 128;default:return 0;}
@@ -87,6 +88,42 @@ static int key_index(const char*k,int row){
  if(k[0]!='p'||k[1]<'0'||k[1]>'9')return -1;
  char*end;long n=strtol(k+1,&end,10);return !*end&&n<MAXP?(int)n:-1;
 }
+/* the DX voice library: three controls made from the engine's Voice Bank and Voice knobs. A control with n<0 is one of them:
+ * -1 the kind of sound, -2 the bank of that kind, -3 the voice in the bank. */
+#define DX_BANK 34
+#define DX_VOICE 35
+#define DX_SPAN 1501.0f
+#define DX_HOUSE 2
+#define DX_KINDS 24
+static struct {int n;char name[DX_KINDS][32];int first[DX_KINDS],count[DX_KINDS],num[DX_KINDS],most;} dx;
+static pthread_once_t dx_once=PTHREAD_ONCE_INIT;
+static void dx_read(void){
+ const char*dir=getenv("OM_VOICES");char path[600];snprintf(path,sizeof path,"%s/index.txt",dir?dir:"/data/UserData/schwung/om-voices");
+ FILE*f=fopen(path,"r");if(!f)return;
+ char line[96];int at=DX_HOUSE;
+ while(dx.n<DX_KINDS&&fgets(line,sizeof line,f)){
+  char*tab=strchr(line,'\t');if(!tab)continue;*tab=0;int c=atoi(tab+1);char*more=strchr(tab+1,'\t');dx.num[dx.n]=more?atoi(more+1):dx.n+1;if(c<1||at+c>(int)DX_SPAN)break;
+  snprintf(dx.name[dx.n],32,"%s",line);
+  for(char*p=dx.name[dx.n];*p;p++)if(*p=='"'||*p=='\\'||(unsigned char)*p<32)*p=' ';
+  dx.first[dx.n]=at;dx.count[dx.n]=c;at+=c;if(c>dx.most)dx.most=c;dx.n++;
+ }
+ fclose(f);
+}
+static int dx_bank(AEffect*x){return (int)lrintf(x->getParameter(x,DX_BANK)*DX_SPAN);}
+static int dx_kind(int bank){for(int k=0;k<dx.n;k++)if(bank>=dx.first[k]&&bank<dx.first[k]+dx.count[k])return k;return -1;}
+/* the engine only shows a voice's number, so its name is read from the bank file itself */
+static void dx_name(int at,int voice,char out[16]){
+ pthread_once(&dx_once,dx_read);int k=dx_kind(at);out[0]=0;if(k<0||voice<1||voice>32)return;
+ const char*dir=getenv("OM_VOICES");char path[600];
+ snprintf(path,sizeof path,"%s/%02d %s %03d.syx",dir?dir:"/data/UserData/schwung/om-voices",dx.num[k],dx.name[k],at-dx.first[k]+1);
+ FILE*f=fopen(path,"rb");if(!f)return;
+ unsigned char raw[10];
+ if(!fseek(f,6+(voice-1)*128+118,SEEK_SET)&&fread(raw,1,10,f)==10){
+  for(int i=0;i<10;i++)out[i]=raw[i]<32||raw[i]>126||raw[i]=='"'||raw[i]=='\\'?' ':raw[i];
+  out[10]=0;for(int i=9;i>=0&&out[i]==' ';i--)out[i]=0;
+ }
+ fclose(f);
+}
 static const Param*param_of(int row,int i){
  for(int j=0;j<bank[row].nparams;j++)if(bank[row].params[j].i==i)return &bank[row].params[j];
  return NULL;
@@ -99,15 +136,21 @@ static void lock(AEffect*x,int row){
 /* preset number as listed -> the engine's own number, where repeats are left out */
 static int factory(int row,int p){return bank[row].nshow&&p>=0&&p<bank[row].nshow?bank[row].show[p]:p;}
 static int programs(AEffect*x,int row){
- if(bank[row].npresets)return bank[row].npresets;
+ if(bank[row].npresets&&!bank[row].extra)return bank[row].npresets;
+ if(bank[row].npresets)return x->numPrograms+bank[row].npresets;
  if(bank[row].nshow)return bank[row].nshow;
  return bank[row].program<0&&x->numPrograms>1?(x->numPrograms>128?128:x->numPrograms):0;
+}
+/* which of our own presets number p is, or -1 for one of the engine's */
+static int mine(AEffect*x,int row,int p){return !bank[row].npresets?-1:!bank[row].extra?p:p>=x->numPrograms?p-x->numPrograms:-1;}
+static void name_of(AEffect*x,int row,int p,char*name){
+ int m=mine(x,row,p);if(m>=0)snprintf(name,64,"%s",bank[row].presets[m].name);else x->dispatcher(x,29,factory(row,p),0,name,0);
 }
 static void pick_program(Knobs*k,AEffect*x,int row,int p){
  if(p<0||p>=programs(x,row))return;
  memset(k->touched,0,sizeof k->touched);k->program=p;
- if(bank[row].npresets){
-  const Preset*q=&bank[row].presets[p];
+ if(mine(x,row,p)>=0){
+  const Preset*q=&bank[row].presets[mine(x,row,p)];
   x->dispatcher(x,2,0,bank[row].program>=0?bank[row].program:0,NULL,0);
   for(int j=0;j<q->n;j++)if(q->set[j].i<x->numParams){x->setParameter(x,q->set[j].i,q->set[j].v);k->touched[q->set[j].i]=1;}
  }else x->dispatcher(x,2,0,factory(row,p),NULL,0);
@@ -117,7 +160,7 @@ static void pick_program(Knobs*k,AEffect*x,int row,int p){
 static void reset_knobs(Knobs*k,AEffect*x,int row){
  memset(k,0,sizeof *k);k->level=.5f;
  x->dispatcher(x,2,0,bank[row].program>=0?bank[row].program:0,NULL,0);
- if(bank[row].npresets||bank[row].nshow)pick_program(k,x,row,0);
+ if((bank[row].npresets&&!bank[row].extra)||bank[row].nshow)pick_program(k,x,row,0);
  for(int j=0;j<bank[row].nstarts;j++){int i=bank[row].starts[j].i;if(i<x->numParams){x->setParameter(x,i,bank[row].starts[j].v);k->touched[i]=1;}}
  lock(x,row);
 }
@@ -134,7 +177,7 @@ static void apply(Knobs*k,AEffect*x,int row,const char*v){
  }
 }
 static int slow_to_listen(const char*file){
- static const char*const who[]={"hypernova.so","machinez.so","mixtapez.so","pawnz.so","revolver.so","samplemorphz.so","spoolz.so","strain.so","strataz.so","tailz.so"};
+ static const char*const who[]={"hypernova.so","machinez.so","mixtapez.so","pawnz.so","revolver.so","operatorz.so","samplemorphz.so","spoolz.so","strain.so","strataz.so","tailz.so"};
  for(unsigned i=0;i<sizeof who/sizeof *who;i++)if(strstr(file,who[i]))return 1;
  return 0;
 }
@@ -234,11 +277,22 @@ static void set(void*ptr,const char*key,const char*v){
  if(pthread_mutex_trylock(&s->lock))return;
  AEffect*x=s->live.fx;int row=s->live.index,i=key_index(key,row);
  if(row==atomic_load(&s->target)){
-  if(!strcmp(key,"program")){
+  const Param*own=i>=0?param_of(row,i):NULL;
+  if(own&&own->n<0){
+   pthread_once(&dx_once,dx_read);
+   char*end;long n=strtol(v,&end,10);
+   if(own->n==-1&&end==v){n=-1;if(!strcmp(v,"Built In"))n=0;for(int k=0;k<dx.n;k++)if(!strcmp(v,dx.name[k]))n=k+1;}
+   else if(end!=v&&own->n!=-1)n=lrintf(strtof(v,NULL));
+   int bank_now=dx_bank(x),k=dx_kind(bank_now),to=-1;
+   if(own->n==-1){if(n==0)to=0;else if(n>0&&n<=dx.n&&n-1!=k)to=dx.first[n-1];}
+   else if(own->n==-2){if(k>=0)to=dx.first[k]+(int)(n<1?0:n>dx.count[k]?dx.count[k]-1:n-1);}
+   else if(n>=1&&n<=32){x->setParameter(x,DX_VOICE,n/32.0f);s->k.touched[DX_VOICE]=1;}
+   if(to>=0){x->setParameter(x,DX_BANK,to/DX_SPAN);s->k.touched[DX_BANK]=1;}
+  }else if(!strcmp(key,"program")){
    char*end;long p=strtol(v,&end,10);
    if(end==v||*end){
     for(int j=0,n=programs(x,row);j<n;j++){
-     char name[64]="";if(bank[row].npresets)snprintf(name,64,"%s",bank[row].presets[j].name);else x->dispatcher(x,29,factory(row,j),0,name,0);
+     char name[64]="";name_of(x,row,j,name);
      if(!strcmp(name,v)){p=j;break;}
     }
    }
@@ -277,25 +331,46 @@ static int describe(State*s,int hierarchy,char*b,int len){
  if(count){
   ADD("{\"key\":\"program\",\"name\":\"Preset\",\"type\":\"enum\",\"options\":[");
   for(int j=0;j<count;j++){
-   char name[64]="";if(r->npresets)snprintf(name,64,"%s",r->presets[j].name);else x->dispatcher(x,29,factory(row,j),0,name,0);
+   char name[64]="";name_of(x,row,j,name);
    clean(name);name[31]=0;ADD("%s\"%s\"",j?",":"",name);
   }
   ADD("]}");first=0;
  }
  ADD("%s{\"key\":\"level\",\"name\":\"Level\",\"type\":\"float\",\"min\":0,\"max\":1,\"step\":0.01}",first?"":",");
- for(int j=0;j<r->nparams&&used<len-600;j++){
+ /* Move's screen lists only the controls that are on the knobs; "More" opens the rest. The browser page gets them all. */
+ for(int pass=0;pass<(hierarchy?2:1);pass++){
+ int from=pass?r->knobs:0,upto=hierarchy&&!pass?(r->knobs<r->nparams?r->knobs:r->nparams):r->nparams;
+ if(pass){
+  if(r->nparams<=r->knobs)break;
+  if(DRUMS&&r->pages)for(int d=0;d<6;d++)ADD(",{\"level\":\"%s\",\"label\":\"%s\"}",drum[d].id,drum[d].label);
+  ADD(",{\"level\":\"more\",\"label\":\"More\"}]");
+  ADD(",\"knobs\":[");if(count)ADD("\"program\",");for(int j=0;j<r->knobs&&j<6;j++)ADD("\"s%dp%d\",",row,r->params[j].i);ADD("\"level\"]}");
+  ADD(",\"more\":{\"name\":\"More\",\"params\":[");
+ }
+ int lead=pass;
+ for(int j=from;j<upto&&used<len-600;j++){
   const Param*q=&r->params[j];if(q->i>=x->numParams)continue;
-  ADD(",{\"key\":\"s%dp%d\",\"name\":\"%s\",",row,q->i,q->name);
-  if(q->n){ADD("\"type\":\"enum\",\"options\":[");for(int k=0;k<q->n;k++)ADD("%s\"%s\"",k?",":"",q->opts[k]);ADD("]}");}
+  if(q->n<0){pthread_once(&dx_once,dx_read);if(!dx.n)continue;}
+  ADD("%s{\"key\":\"s%dp%d\",\"name\":\"%s\",",lead?"":",",row,q->i,q->name);lead=0;
+  if(q->n==-1){ADD("\"type\":\"enum\",\"options\":[\"Built In\"");for(int k=0;k<dx.n;k++)ADD(",\"%s\"",dx.name[k]);ADD("]}");}
+  else if(q->n<0)ADD("\"type\":\"int\",\"min\":1,\"max\":%d,\"step\":1}",q->n==-2?dx.most:32);
+  else if(q->n){ADD("\"type\":\"enum\",\"options\":[");for(int k=0;k<q->n;k++)ADD("%s\"%s\"",k?",":"",q->opts[k]);ADD("]}");}
   else ADD("\"type\":\"float\",\"min\":0,\"max\":1,\"step\":0.01}");
  }
- if(hierarchy&&DRUMS&&r->pages)for(int d=0;d<6;d++)ADD(",{\"level\":\"%s\",\"label\":\"%s\"}",drum[d].id,drum[d].label);
- ADD("]");
+ }
+ int split=hierarchy&&r->nparams>r->knobs;
+ if(split)ADD("],\"knobs\":[]}");
+ else{
+  if(hierarchy&&DRUMS&&r->pages)for(int d=0;d<6;d++)ADD(",{\"level\":\"%s\",\"label\":\"%s\"}",drum[d].id,drum[d].label);
+  ADD("]");
+ }
  if(hierarchy){
-  ADD(",\"knobs\":[");
-  if(count)ADD("\"program\",");
-  for(int j=0;j<r->knobs&&j<6;j++)ADD("\"s%dp%d\",",row,r->params[j].i);
-  ADD("\"level\"]}");
+  if(!split){
+   ADD(",\"knobs\":[");
+   if(count)ADD("\"program\",");
+   for(int j=0;j<r->knobs&&j<6;j++)ADD("\"s%dp%d\",",row,r->params[j].i);
+   ADD("\"level\"]}");
+  }
   if(NCAT>1)ADD(",\"categories\":{\"name\":\"Category\",\"items_param\":\"category_list\",\"select_param\":\"category\",\"navigate_to\":\"root\"}");
   if(DRUMS&&r->pages)for(int d=0;d<6;d++){
    ADD(",\"%s\":{\"name\":\"%s\",\"note\":%d,\"role\":\"%s\",\"params\":[",drum[d].id,drum[d].label,drum[d].note,drum[d].id);
@@ -312,7 +387,14 @@ static int get(void*ptr,const char*key,char*b,int len){
  State*s=ptr;
  if(!strcmp(key,"preset_count"))return snprintf(b,len,"%d",N);
  if(!strcmp(key,"preset"))return snprintf(b,len,"%d",s->shown);
- if(!strcmp(key,"preset_name"))return snprintf(b,len,"%s%s",s->failed?"ERR ":s->rest?"CPU! ":FX&&update_ready()&&time(NULL)-s->born<10?"UPDATE! ":"",bank[s->shown].name);
+ if(!strcmp(key,"preset_name")){
+  char voice[64]="";int at=0,no=0;
+  if(!FX&&strstr(bank[s->shown].file,"operatorz")&&!pthread_mutex_trylock(&s->lock)){     /* playing a library voice: show its name */
+   AEffect*x=s->live.fx;if(s->live.index==s->shown&&x->numParams>DX_VOICE&&dx_bank(x)>=DX_HOUSE){at=dx_bank(x);no=(int)lrintf(x->getParameter(x,DX_VOICE)*32);}
+   pthread_mutex_unlock(&s->lock);if(at)dx_name(at,no,voice);
+  }
+  return snprintf(b,len,"%s%s",s->failed?"ERR ":s->rest?"CPU! ":FX&&update_ready()&&time(NULL)-s->born<10?"UPDATE! ":"",voice[0]?voice:bank[s->shown].name);
+ }
  if(!strcmp(key,"category"))return snprintf(b,len,"%d",bank[s->shown].cat);
  if(!strcmp(key,"category_list")){
   int used=0;ADD("[");
@@ -326,12 +408,17 @@ static int get(void*ptr,const char*key,char*b,int len){
  else if(!strcmp(key,"program"))r=snprintf(b,len,"%d",s->k.program);
  else if(!strcmp(key,"level"))r=snprintf(b,len,"%.4f",s->k.level);
  else if(!strcmp(key,"preset_note")){
-  char name[64]="";if(bank[row].npresets)snprintf(name,64,"%s",bank[row].presets[s->k.program].name);else if(programs(x,row))x->dispatcher(x,29,factory(row,s->k.program),0,name,0);
+  char name[64]="";if(programs(x,row))name_of(x,row,s->k.program,name);
+  if(!FX&&strstr(bank[row].file,"operatorz")&&x->numParams>DX_VOICE&&dx_bank(x)>=DX_HOUSE){pthread_once(&dx_once,dx_read);int at=dx_bank(x),k=dx_kind(at);if(k>=0)snprintf(name,64,"%s %d",dx.name[k],at-dx.first[k]+1);}
   r=snprintf(b,len,"%s",s->rest?"CPU limit reached":update_ready()?"Update available":name);
  }else if(!strcmp(key,"state")){
   int used=snprintf(b,len,"{\"id\":\"%s\",\"program\":%d,\"level\":%.4f",bank[row].id,s->k.program,s->k.level);
   for(int j=0;j<x->numParams&&j<MAXP;j++)if(s->k.touched[j])ADD(",\"p%d\":%.4f",j,x->getParameter(x,j));
   ADD("}");r=used<len?used:-1;
+ }else if(i>=0&&i<x->numParams&&param_of(row,i)&&param_of(row,i)->n<0){
+  pthread_once(&dx_once,dx_read);
+  const Param*q=param_of(row,i);int now=dx.n?dx_bank(x):0,k=dx_kind(now);
+  r=snprintf(b,len,"%d",q->n==-1?k+1:q->n==-2?(k<0?1:now-dx.first[k]+1):(int)lrintf(x->getParameter(x,DX_VOICE)*32));
  }else if(i>=0&&i<x->numParams){
   const Param*q=param_of(row,i);float f=x->getParameter(x,i);
   if(q&&!q->n&&q->vals)f=fminf(1,f/q->vals[0]);
@@ -382,6 +469,48 @@ static void guard(State*s,AEffect*x,float used){
   s->trips++;s->rest=FX&&s->trips>=3?-1:1033;s->hot=0;s->load=0;     /* 1033 blocks = 3 s */
  }
 }
+#if FX
+/* Play-by-hand effects: Move's pads work their touch screen or their hold-down switches. Pads are numbered 68..99 from the
+ * bottom left, eight to a row. A switch is on only while its pad is held, then goes back to where it was. */
+typedef struct {const char*file;int x,y,n;struct{int i;float v;}pad[4];} Pads;
+static const Pads pads[]={
+#include "pads.h"
+};
+static const Pads*pads_of(int row){
+ const char*f=strrchr(bank[row].file,'/');f=f?f+1:bank[row].file;
+ for(unsigned k=0;k<sizeof pads/sizeof *pads;k++){size_t n=strlen(pads[k].file);if(!strncmp(f,pads[k].file,n)&&f[n]=='.')return &pads[k];}
+ return NULL;
+}
+void move_audio_fx_on_midi(void*ptr,const uint8_t*m,int len,int source){
+ State*s=ptr;if(!s||source!=4||len<3||m[1]<68||m[1]>99)return;   /* 4: the copy of the notes that is meant for effects */
+ int on=(m[0]&0xf0)==0x90&&m[2],off=(m[0]&0xf0)==0x80||((m[0]&0xf0)==0x90&&!m[2]);
+ uint32_t bit=1u<<(m[1]-68);
+ if(on){atomic_store(&s->last_pad,m[1]-68);atomic_fetch_or(&s->pads,bit);}
+ else if(off)atomic_fetch_and(&s->pads,~bit);
+}
+/* called with the lock held, before the engine runs */
+static void play_pads(State*s,AEffect*x){
+ const Pads*p=pads_of(s->live.index);uint32_t now=atomic_load(&s->pads);
+ if(s->pad_fx!=x||s->pad_row!=s->live.index){s->pad_fx=x;s->pad_row=s->live.index;s->pad_was=0;s->pad_on=0;s->pad_at=-1;}
+ if(!p)return;
+ if(p->x>=0){
+  int at=-1;
+  if(now){at=atomic_load(&s->last_pad);if(!(now>>at&1))at=__builtin_ctz(now);}
+  if(at!=s->pad_at){
+   s->pad_at=at;
+   x->setParameter(x,p->x,at<0?0:.02f+.96f*(at%8)/7);x->setParameter(x,p->y,at<0?0:.02f+.96f*(at/8)/3);
+  }
+  return;
+ }
+ for(int k=0;k<p->n;k++){
+  int was=s->pad_was>>k&1,is=now>>k&1,i=p->pad[k].i;
+  if(is==was||i>=x->numParams)continue;
+  if(is){s->pad_keep[k]=x->getParameter(x,i);x->setParameter(x,i,p->pad[k].v);}
+  else x->setParameter(x,i,s->pad_keep[k]);
+ }
+ s->pad_was=now;
+}
+#endif
 static void render(void*ptr,int16_t*buf,int frames){
  State*s=ptr;if(frames<1)return;
  if(!FX)memset(buf,0,frames*4u);
@@ -393,6 +522,9 @@ static void render(void*ptr,int16_t*buf,int frames){
  }
  if(s->au_left&&!--s->au_left&&!s->held[s->au_note])send(x,0x80,s->au_note,0);
  uint64_t fp=flush_on();double began=cpu_now();int total=frames,broken=0;
+#if FX
+ play_pads(s,x);
+#endif
  if(FX&&host_api&&host_api->get_clock_status)timeinfo.flags=(timeinfo.flags&~2)|(host_api->get_clock_status()==2?2:0);
  if(host_api&&host_api->get_bpm){float bpm=host_api->get_bpm();if(bpm>0)timeinfo.tempo=bpm;}
  timeinfo.pos+=frames;timeinfo.ppq+=frames/44100.0*timeinfo.tempo/60;timeinfo.bar=floor(timeinfo.ppq/4)*4;

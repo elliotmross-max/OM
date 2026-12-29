@@ -1,3 +1,153 @@
+diff --git a/ports/common/elixir_native.c b/ports/common/elixir_native.c
+index 13f0334..6320d5e 100644
+--- a/ports/common/elixir_native.c
++++ b/ports/common/elixir_native.c
+@@ -32,7 +32,10 @@ static void native_note(const uint8_t *m){
+     unsigned kind=m[0]&0xf0;
+     if(kind==0xb0&&(m[1]==120||m[1]==123)){for(unsigned i=0;i<6;++i){vc[i].aeg.value=0;vc[i].aeg.state=EG_STOPPED;vc[i].gain=0;}return;}
+     if(kind!=0x90||!m[2])return;
+-    for(unsigned i=0;i<7;++i)if(notes[i]==m[1]){snd_service();voice_trigger(i,m[2],SEQ_DEFAULT_NOTE);break;}
++    for(unsigned i=0;i<7;++i)if(notes[i]==m[1]){snd_service();voice_trigger(i,m[2],SEQ_DEFAULT_NOTE);return;}
++    /* OM: the other nine pads of a 16-pad rack are tuned takes of the seven sounds */
++    static const struct {uint8_t note,voice;int8_t semis;} more[9]={{37,0,-7},{39,3,5},{40,3,-5},{41,1,-7},{43,1,7},{44,2,-7},{48,2,7},{50,4,-7},{51,5,7}};
++    for(unsigned i=0;i<9;++i)if(more[i].note==m[1]){snd_service();voice_trigger(more[i].voice,m[2],SEQ_DEFAULT_NOTE+more[i].semis);break;}
+ }
+ static int32_t pcm[2*BLOCK];static unsigned cursor=BLOCK;
+ static void native_audio(int16_t *out,int frames){
+diff --git a/ports/common/hortator_native.c b/ports/common/hortator_native.c
+index 9c36eaa..b0dbbac 100644
+--- a/ports/common/hortator_native.c
++++ b/ports/common/hortator_native.c
+@@ -32,7 +32,9 @@ static const char* global_names[]={"Delay Time","Delay Feedback","Delay Color","
+ #define EXTRA_END (91+8*EXTRA_N)
+ static unsigned kit,acid_mode,acid_key,factory_sound;
+ static uint32_t age;
+-static const int notes[8]={36,38,39,42,46,45,37,49};
++static const int notes[16]={36,38,39,42,46,45,37,49, 40,41,43,44,47,48,50,51};
++static const uint8_t om_extra[8]={DM_COWB,DM_CONGA,DM_CLAVE,DM_MATRX,DM_SSNAP,DM_MEMB,DM_KBOOM,DM_HMETL};
++static unsigned om_tail[16];
+ static const char *lane_names[8]={"Kick","Snare","Clap","Closed Hat","Open Hat","Tom","Rim","Cymbal"};
+ static const uint8_t kits[6][8]={
+     {DM_KTRX,DM_SDTRX,DM_CPTRX,DM_CHTRX,DM_OHTRX,DM_XTTRX,DM_RSTRX,DM_CYTRX},
+@@ -46,8 +48,18 @@ static void model(unsigned l,unsigned m){
+     for(unsigned j=0;j<8;++j)t->p[P_E0+j]=DMODELS[m].edit[j].def;
+     if(!l)acid_mode=(m==DM_ACID);
+ }
++/* OM: per-kit, per-lane gain, measured so every sound can be heard next to the kick. */
++static const float om_gain[6][16]={
++ {1.00f,1.98f,1.73f,9.73f,10.77f,3.18f,2.14f,5.19f,1,1,1,11.20f,1,1,1,1},
++ {1.00f,1.00f,1.78f,4.81f,4.78f,1.14f,1.00f,2.23f,1,1,1,11.20f,1,1,1,1},
++ {1.00f,1.22f,1.79f,4.81f,4.78f,1.12f,1.00f,2.23f,1,1,1,11.20f,1,1,1,1},
++ {1.00f,1.40f,1.78f,1.21f,1.00f,1.00f,1.00f,2.23f,1,1,1,11.20f,1,1,1,1},
++ {1.00f,12.59f,5.97f,7.46f,6.46f,1.00f,3.37f,5.05f,1,1,1,11.20f,1,1,1,1},
++ {1.00f,1.42f,2.19f,1.19f,1.11f,1.00f,1.36f,5.05f,1,1,1,11.20f,1,1,1,1},
++};
+ static void load_kit(unsigned k){
+     kit=k;for(unsigned l=0;l<8;++l){model(l,kits[k][l]);trk[l].p[P_LEVEL]=100;trk[l].p[P_PAN]=0;}
++    for(unsigned l=8;l<NTRK;++l){model(l,om_extra[l-8]);trk[l].p[P_LEVEL]=100;trk[l].p[P_PAN]=0;}
+ }
+ static unsigned factory_lane(unsigned m){switch(m){
+     case DM_S808:case DM_S909:case DM_SSNAP:case DM_SCRAK:case DM_SDTRX:case DM_SDEFM:return 1;
+@@ -82,7 +94,7 @@ static void native_control(int i,int v){
+ }
+ static void native_init(void){
+     for(unsigned i=0;i<G_COUNT;++i)song.g[i]=GP[i].def;
+-    for(unsigned t=0;t<8;++t)for(unsigned p=0;p<P_COUNT;++p)trk[t].p[p]=TP[p].def;acid_mode=0;load_kit(0);lfo_start();slicer_start();}
++    for(unsigned t=0;t<NTRK;++t)for(unsigned p=0;p<P_COUNT;++p)trk[t].p[p]=TP[p].def;acid_mode=0;load_kit(0);lfo_start();slicer_start();}
+ #define NATIVE_CUSTOM_STATE 1
+ static int native_state_get(char *out,int capacity){
+     if(capacity<5+native_count()*4+1)return 0;memcpy(out,"HKT3:",5);
+@@ -114,8 +126,8 @@ static void native_state_set(const char *state){
+ static void native_note(const uint8_t *m){
+     if(m[0]==0xfa){lfo_start();slicer_start();return;}
+     unsigned status=m[0]&0xf0;
+-    if(status==0xb0&&(m[1]==120||m[1]==123)){for(unsigned l=0;l<8;++l)memset(trk[l].v,0,sizeof trk[l].v);return;}
+-    int lane=acid_mode?0:-1;if(!acid_mode)for(unsigned l=0;l<8;++l)if(notes[l]==m[1])lane=(int)l;if(lane<0)return;
++    if(status==0xb0&&(m[1]==120||m[1]==123)){for(unsigned l=0;l<NTRK;++l)memset(trk[l].v,0,sizeof trk[l].v);return;}
++    int lane=acid_mode?0:-1;if(!acid_mode)for(unsigned l=0;l<NTRK;++l)if(notes[l]==m[1])lane=(int)l;if(lane<0)return;
+     track_t *t=&trk[lane];const dmodel_t *d=&DMODELS[t->model];
+     if(status==0x80||(status==0x90&&!m[2])){if(acid_mode&&m[1]!=acid_key)return;if(d->gate)for(unsigned j=0;j<NDV;++j)d->gate(t,&t->v[j],0);return;}
+     if(status!=0x90)return;
+@@ -123,9 +135,9 @@ static void native_note(const uint8_t *m){
+     if(lane==3)for(unsigned j=0;j<NDV;++j)trk[4].v[j].active=0;
+     /* Preserve the original eight-voice weighted DSP budget, local to this kit. */
+     unsigned weight=d->weight?d->weight:1,used=0;
+-    for(unsigned l=0;l<8;++l)for(unsigned j=0;j<NDV;++j)if(trk[l].v[j].active)used+=DMODELS[trk[l].model].weight?DMODELS[trk[l].model].weight:1;
++    for(unsigned l=0;l<NTRK;++l)for(unsigned j=0;j<NDV;++j)if(trk[l].v[j].active)used+=DMODELS[trk[l].model].weight?DMODELS[trk[l].model].weight:1;
+     while(used+weight>8){dvoice_t *old=NULL;unsigned w=1;
+-        for(unsigned l=0;l<8;++l)for(unsigned j=0;j<NDV;++j)if(trk[l].v[j].active&&(!old||trk[l].v[j].age<old->age)){old=&trk[l].v[j];w=DMODELS[trk[l].model].weight?DMODELS[trk[l].model].weight:1;}
++        for(unsigned l=0;l<NTRK;++l)for(unsigned j=0;j<NDV;++j)if(trk[l].v[j].active&&(!old||trk[l].v[j].age<old->age)){old=&trk[l].v[j];w=DMODELS[trk[l].model].weight?DMODELS[trk[l].model].weight:1;}
+         if(!old)break;old->active=0;used-=w;
+     }
+     dvoice_t *v=&t->v[0];if(d->voices>1&&(!t->v[1].active||t->v[1].age<v->age))v=&t->v[1];
+@@ -135,9 +147,11 @@ static int32_t pcm[64];static unsigned cursor=32;
+ static void native_audio(int16_t *out,int frames){
+     for(int f=0;f<frames;++f){
+         if(cursor==32){memset(pcm,0,sizeof pcm);song.lfo_in=1;int32_t sendc[32]={0},sendd[32]={0},sendr[32]={0},wet[32]={0};
+-            for(unsigned l=0;l<8;++l){track_t *t=&trk[l];int32_t mono[32]={0};unsigned sounding=0;lfo_track(t,32);
++            for(unsigned l=0;l<NTRK;++l){track_t *t=&trk[l];int32_t mono[32]={0};unsigned sounding=0;
++                if(l>=8){unsigned on=0;for(unsigned j=0;j<NDV;++j)on|=t->v[j].active;if(on)om_tail[l]=1400;else if(om_tail[l])om_tail[l]--;else continue;}   /* a silent extra track costs nothing */lfo_track(t,32);
+                 for(unsigned j=0;j<NDV;++j)if(t->v[j].active){sounding=1;DMODELS[t->model].render(t,&t->v[j],mono,32);}
+                 trk_inserts(t,mono,32,sounding);track_dist(t,mono,32);track_insert(t,mono,32);slicer_track(t,mono,32);
++                {float g=om_gain[kit<6?kit:0][l];for(unsigned s=0;s<32;++s){float v=mono[s]*g;mono[s]=(int32_t)(v>1e9f?1e9f:v<-1e9f?-1e9f:v);}}
+                 for(unsigned s=0;s<32;++s){int64_t v=(int64_t)mono[s]*t->p[P_LEVEL]/127;sendc[s]+=v*t->p[P_CHOR]/127;sendd[s]+=v*t->p[P_DLY]/127;sendr[s]+=v*t->p[P_REV]/127;
+                     pcm[2*s]+=(int32_t)(v*(63-t->p[P_PAN])/127);pcm[2*s+1]+=(int32_t)(v*(t->p[P_PAN]+64)/127);}lfo_restore_track(t);
+             }fx_buses(sendc,sendd,sendr,wet,32);for(unsigned s=0;s<32;++s){pcm[2*s]+=wet[s]+(dpp.side?dly_side[s]:0);pcm[2*s+1]+=wet[s]-(dpp.side?dly_side[s]:0);}song.lfo_in=0;cursor=0;
+diff --git a/ports/common/kwasub_native.c b/ports/common/kwasub_native.c
+index 42480a9..a247489 100644
+--- a/ports/common/kwasub_native.c
++++ b/ports/common/kwasub_native.c
+@@ -51,7 +51,7 @@ static void native_init(void){
+ static void native_note(const uint8_t *m){
+     unsigned kind=m[0]&0xf0;
+     if(kind==0xb0&&(m[1]==120||m[1]==123)){ev_push(EV_PANIC,0,0);for(unsigned i=0;i<NDK;++i)dkv[i].on=0;return;}
+-    if(FM1_KWASUB_KIT){if(kind==0x90&&m[2]&&m[1]>=36&&m[1]<44)ev_push(EV_DRUM,m[1]-36,m[2]);return;}
++    if(FM1_KWASUB_KIT){if(kind==0x90&&m[2]&&m[1]>=36&&m[1]<52){om_alt[(m[1]-36)&7]=m[1]>=44;ev_push(EV_DRUM,(m[1]-36)&7,m[2]);}return;}
+     if(kind==0x90&&m[2])ev_push(EV_ON,m[1],m[2]);
+     else if(kind==0x80||(kind==0x90&&!m[2]))ev_push(EV_OFF,m[1],0);
+ }
+diff --git a/ports/fm1-hortator/original/core.h b/ports/fm1-hortator/original/core.h
+index 9cca490..76c5b14 100644
+--- a/ports/fm1-hortator/original/core.h
++++ b/ports/fm1-hortator/original/core.h
+@@ -5,7 +5,7 @@
+  * optional sample layer, through Felucca's per-track DIST / INSERT / SLICER / sends (fx.c). */
+ #include <stdint.h>
+ #include "dm_state.h"
+-#define NTRK 8                   /* drum tracks */
++#define NTRK 16                  /* drum tracks (OM: 9-16 hold more of the original models, so every pad of a 16-pad rack sounds) */
+ #define NPART NTRK               /* fx.c / slicer.c: every track is mixed the same way */
+ #define NDV 2                    /* voices per track; a model uses 1 or 2 */
+ #define NSTEP 64
+diff --git a/ports/fm1-kwasub-kit/original/ksub_dsp.c b/ports/fm1-kwasub-kit/original/ksub_dsp.c
+index 05917fa..d5669ea 100644
+--- a/ports/fm1-kwasub-kit/original/ksub_dsp.c
++++ b/ports/fm1-kwasub-kit/original/ksub_dsp.c
+@@ -1353,12 +1353,14 @@ static uint32_t dk_cf(uint32_t ms10) { uint32_t tau = ms10 * 441u / 100u; return
+ static inline int32_t dk_env(int32_t *e, uint32_t cf) { int32_t v = *e; *e = v - (int32_t)(((int64_t)v * cf) >> 32); return v >> 15; }
+ static inline int32_t dk_noise(void) { return (int32_t)rnd() >> 17; }
+ static inline int32_t dk_saw(uint32_t ph) { return (int32_t)(ph >> 18) - 8192; }   /* (+-8192) */
++static uint8_t om_alt[NDK], om_vkit[NDK];   /* OM: pads 9-16 play the same drum from the partner kit (808/909, dub/acoustic) */
+ static void dk_start(uint32_t t, uint32_t vel)
+ {
+     dkv_t *v = &dkv[t];
+     int8_t pp[4];                               /* (its sound, or this step's locks) */
+     const int8_t *p = pp;
+-    uint32_t kit = dk.kit % DK_NKIT, ms10, q;
++    uint32_t kit = (dk.kit % DK_NKIT) ^ om_alt[t], ms10, q;
++    om_vkit[t] = (uint8_t)kit;
+     for (q = 0; q < 4u; q++) pp[q] = dk_lkm[t] >> q & 1u ? dk_lkv[t][q] : dk.prm[t][q];
+     ms10 = DK_TMIN[kit][t] * 10u * DK_TR[((uint32_t)p[2] & 127u) >> 2] / 256u;
+     int32_t tq8 = p[1] * 48, tone = p[3] & 127, g;
+@@ -1558,7 +1560,7 @@ static void dk_render(uint32_t n)               /* the drums for this block -> d
+             if (i == at) { dk_start(t, dk_trig_vel[t]); dk_rc[t] = dk_riv[t]; }
+             else if (dk_rn[t] && dk_rc[t] && !--dk_rc[t]) { dk_start(t, dk_trig_vel[t] - 16u); if (--dk_rn[t]) dk_rc[t] = dk_riv[t]; }   /* (RATCHET: the next hit) */
+             if (!v->on) continue;
+-            o = mul15(dk_voice(v, t, kit), v->gain);
++            o = mul15(dk_voice(v, t, om_vkit[t]), v->gain);
+             dkb[i] += o;
+             if (snd) dke[i] += mul15(o, snd);
+             if (v->amp < (1 << 16) && (t != DK_CLAP || v->clk >= 4u)) v->on = 0;
 diff --git a/ports/fm1-mono2k/contract.json b/ports/fm1-mono2k/contract.json
 index 0d2d9b5..34e6386 100644
 --- a/ports/fm1-mono2k/contract.json

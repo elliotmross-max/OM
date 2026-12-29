@@ -1,0 +1,101 @@
+diff --git a/src/GreasyDrumz.cpp b/src/GreasyDrumz.cpp
+index 009d65f..a144cb1 100644
+--- a/src/GreasyDrumz.cpp
++++ b/src/GreasyDrumz.cpp
+@@ -18,6 +18,7 @@
+ #include "mpc_plugin.h"
+ #include "drum_engine.h"
+ #include "drum_programs.h"
++#include "om_balance.h"
+ #include "gc_preset_report.h"
+ #include "gc_padmap.h"
+ #include "mpc_resources.h"
+@@ -256,6 +257,7 @@ public:
+         const bool playing = ctx.transport.valid && ctx.transport.playing;
+         const double bpm = (ctx.transport.tempoValid && ctx.transport.bpm > 0.0) ? ctx.transport.bpm : 120.0;
+         const double ppq = ctx.transport.ppqValid ? ctx.transport.ppqPos : 0.0;
++        engine_.balance = om_balance[currentProgram() >= 0 && currentProgram() < 17 ? currentProgram() : 0];
+         engine_.process(ctx.outputs[0], ctx.outputs[1], ctx.numFrames, plain_,
+                         samples, notes, vels, nMidi, playing, bpm, ppq);
+         for (int s = 0; s < kSounds; ++s) turn(kPad0 + s, padShown(s));
+diff --git a/src/drum_engine.h b/src/drum_engine.h
+index ac1603d..8de2e10 100644
+--- a/src/drum_engine.h
++++ b/src/drum_engine.h
+@@ -49,6 +49,11 @@ inline NoteMap mapNote(int note)
+ {
+     NoteMap m;
+     if (note < 0 || note > 127) return m;
++    // OM: pads 13-16 (notes 48-51) carry four sounds of their own, so a 16-pad rack has no repeats.
++    if (note == 48) { m.voice = vKick;  m.tune = -5.0f; m.decay = 1.9f; return m; }              // low kick
++    if (note == 49) { m.voice = vSnare; m.tune = 5.0f;  m.decay = 0.6f; m.snap = 0.4f; return m; }  // high snare
++    if (note == 50) { m.voice = vTom;   m.tune = -6.0f; return m; }                              // floor tom
++    if (note == 51) { m.voice = vCym;   m.tune = -3.0f; m.decay = 2.4f; return m; }              // crash
+     switch (note % 12)
+     {
+         case 0:  m.voice = vKick; break;
+@@ -78,9 +83,13 @@ struct Engine {
+         float decay = 1.0f;
+         float snap = 0.0f;
+         bool seq = false;
++        float bal = 1.0f;
+     };
+ 
++    const float* balance = nullptr;
++
+     struct Voice {
++        float bal = 1.0f;
+         DrumLayers layers;
+         bool active = false;
+         float gain = 0.0f;
+@@ -191,6 +200,7 @@ struct Engine {
+             const NoteMap m = mapNote(note);
+             if (m.voice < 0) continue;
+             ev[nEv++] = Ev{smp, m.voice, (float)vel, m.tune, m.decay, m.snap, false};
++            if (balance) ev[nEv - 1].bal = balance[note >= 36 && note < 52 ? note - 36 : note % 12];
+         }
+         sortEv(ev, nEv);
+ 
+@@ -435,6 +445,7 @@ private:
+         if (e.voice == vHatC && choke_) kill(voices_[vHatO]);
+         const float key = clampf(p[kKey], -24.0f, 24.0f);
+         trigger(e.voice, e.vel, e.tune + key, e.decay, e.snap, p, true);
++        voices_[e.voice].bal = e.bal;
+     }
+ 
+     void trigger(int voice, float vel, float tune, float decayMul, float snapAdd, const float* p, bool allowFlam)
+@@ -806,7 +817,7 @@ private:
+                 float y = tick(vi, wob, ringS);
+                 if (vi != vKick) y *= duckG;
+                 auto& v = voices_[vi];
+-                const float scaled = y * v.gain;
++                const float scaled = y * v.gain * v.bal;
+                 l += scaled * v.levelL.process();
+                 r += scaled * v.levelR.process();
+                 if (vi == vHatC || vi == vHatO) lastHat_ = y;
+diff --git a/src/om_balance.h b/src/om_balance.h
+new file mode 100644
+index 0000000..c5e504f
+--- /dev/null
++++ b/src/om_balance.h
+@@ -0,0 +1,20 @@
++/* OM: per-kit, per-pad gain (pads 36..51), measured so every pad can be heard next to the kick. */
++static const float om_balance[17][16]={
++ {1.00f,1.00f,1.00f,1.00f,1.89f,2.00f,1.84f,2.19f,1.17f,1.18f,4.59f,6.56f,1.00f,1.00f,1.08f,9.57f},
++ {1.00f,1.00f,1.00f,1.00f,1.63f,2.63f,2.13f,2.53f,1.19f,1.21f,4.48f,6.25f,1.00f,1.00f,1.11f,9.01f},
++ {1.00f,1.00f,1.00f,1.00f,1.69f,2.25f,1.98f,2.06f,1.07f,1.12f,4.01f,5.91f,1.00f,1.00f,1.02f,8.70f},
++ {1.00f,1.00f,1.00f,1.00f,1.51f,2.23f,1.89f,2.29f,1.12f,1.15f,4.12f,6.34f,1.00f,1.00f,1.01f,8.58f},
++ {1.00f,1.00f,1.00f,1.00f,2.11f,2.29f,2.00f,2.79f,1.25f,1.22f,5.00f,6.74f,1.00f,1.00f,1.09f,9.65f},
++ {1.00f,1.00f,1.00f,1.00f,1.71f,2.16f,1.76f,1.76f,1.10f,1.11f,3.76f,5.92f,1.00f,1.00f,1.03f,8.12f},
++ {1.00f,1.00f,1.00f,1.00f,1.51f,1.99f,1.78f,2.35f,1.12f,1.16f,4.21f,6.95f,1.00f,1.00f,1.04f,8.67f},
++ {1.00f,1.00f,1.00f,1.00f,1.51f,1.74f,1.56f,1.93f,1.04f,1.05f,3.90f,5.05f,1.00f,1.00f,1.00f,7.42f},
++ {1.00f,1.00f,1.00f,1.00f,2.14f,2.52f,2.66f,2.79f,1.13f,1.11f,4.88f,7.16f,1.00f,1.00f,1.08f,10.00f},
++ {1.00f,1.00f,1.00f,1.00f,3.03f,1.75f,1.54f,1.43f,1.31f,1.37f,3.81f,5.53f,1.00f,1.00f,1.24f,8.14f},
++ {1.00f,1.00f,1.00f,1.00f,2.26f,2.34f,1.84f,2.52f,1.12f,1.17f,4.64f,6.79f,1.00f,1.00f,1.07f,9.80f},
++ {1.00f,1.00f,1.00f,1.00f,1.44f,1.93f,1.85f,1.95f,1.06f,1.09f,3.88f,5.36f,1.00f,1.00f,1.00f,8.06f},
++ {1.00f,1.00f,1.00f,1.00f,1.98f,2.27f,2.47f,2.55f,1.18f,1.25f,4.84f,6.90f,1.00f,1.00f,1.13f,10.66f},
++ {1.00f,1.00f,1.00f,1.00f,1.84f,2.02f,2.00f,2.50f,1.13f,1.18f,4.29f,5.97f,1.00f,1.00f,1.02f,8.78f},
++ {1.00f,1.00f,1.00f,1.02f,1.79f,1.39f,1.53f,1.56f,1.24f,1.29f,2.15f,1.92f,1.00f,1.00f,1.18f,2.80f},
++ {1.00f,1.00f,1.00f,1.16f,2.02f,1.67f,1.65f,1.72f,1.24f,1.36f,2.84f,2.65f,1.00f,1.00f,1.21f,3.77f},
++ {1.00f,1.00f,1.00f,1.00f,1.15f,1.00f,1.00f,1.00f,1.04f,1.00f,1.53f,1.30f,1.00f,1.00f,1.00f,1.85f},
++};

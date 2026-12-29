@@ -4,9 +4,9 @@ By **Moongriffin**. Three [Schwung](https://github.com/charlesvestal/schwung) mo
 
 | Module | What is in it |
 |---|---|
-| OM Instruments | 95 instruments |
+| OM Instruments | 96 instruments |
 | OM Drums | 24 kits and drum engines |
-| OM FX | 137 effects |
+| OM FX | 138 effects |
 
 ## Install
 
@@ -41,9 +41,17 @@ ssh ableton@move.local "mkdir -p /data/UserData/om-new /data/UserData/schwung/mo
 
 Move restarts on its own. Free space needed: about 800 MB for Instruments, 300 MB each for Drums and FX.
 
+## Playing effects from the pads
+
+In OM FX, hold Move's pads to play an effect: Touch Pad FX treats the whole grid as one touch surface, Scratch Deck scratches while held, and effects with a Hold, Freeze or Stop use the bottom-left pads.
+
+## Your own DX7 voices
+
+Twin Operators can browse your own `.syx` collection by type. No voices are included. Sort yours with `python3 src/tools/dxlib.py <your folder> om-voices`, then copy `om-voices` to `/data/UserData/schwung/` on Move.
+
 ## In the browser
 
-Each module has its own page, with a sound browser and every control, in Schwung's Remote UI: http://move.local:7700/remote-ui
+Each module has its own page in Schwung's Remote UI: http://move.local:7700/remote-ui. It has a sound browser, the original screen for most GreasyCratez engines, and all the controls.
 
 ## Good to know
 

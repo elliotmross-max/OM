@@ -25,6 +25,7 @@ OM is built on other people's open-source engines. Each release download carries
 - [bugz](https://github.com/GreasyCratez/bugz) `d076f48dce19`
 - [bytez](https://github.com/GreasyCratez/bytez) `f5a721e6988e`
 - [chipcore](https://github.com/GreasyCratez/chipcore) `39399fa0700e`
+- [chirpz](https://github.com/GreasyCratez/chirpz) ``
 - [chordz](https://github.com/GreasyCratez/chordz) `2121bb18a130`
 - [choruz](https://github.com/GreasyCratez/choruz) `caff5daad75f`
 - [clampz](https://github.com/GreasyCratez/clampz) `b9a21484dc68`
@@ -240,8 +241,23 @@ Adapters and build recipes: [jazzyrhythmer/mpc-sample-engine-ports](https://gith
 - [Prophet](https://github.com/keremimo/melodee) `165d177a4259` (GPL)
 - [S1Vave](https://github.com/AndrewGG88/S1Vave) `cfdfc06f77c8` (GPL)
 
+## Ideas and patches
+
+Pressure Synth is our own code, inspired by [senselpad](https://github.com/matti/senselpad) by Matti Paksula (MIT).
+
+The Operatorz engine in this build is changed to read a larger voice library; the changed source is in [src/engines/operatorz](src/engines/operatorz).
+
 ## Recordings
 
 Drum kit "Studio" in Drumz: from DRSKit v1.0, (c) the DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng; kit by Jes Eiler), sfz version by kinwie, https://github.com/sfzinstruments/DrumGizmo.DRSKit, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed by GreasyCratez (selected, mixed, trimmed, equalised, levelled, packed). The other recordings carry their own credits files inside the packages.
 
 VSCO 2 Community Edition by Versilian Studios (CC0): https://github.com/sgossner/VSCO-2-CE
+
+
+## Browser screens
+
+The browser page shows each GreasyCratez engine's original screen, generated from that project's own skin scripts and artwork (MIT). Each `skins/<engine>` folder in a release keeps its `LICENSE.txt`.
+
+## Changes to engines
+
+For drum kits, two GreasyCratez engines are changed: per-pad levels in GreasyDrumz, and six more playable pads in TribalDrumz. See [src/engine-patches](src/engine-patches). The ported kits are changed in [src/ports-om-changes.patch](src/ports-om-changes.patch): more sounds on a 16-pad rack and level balancing.

@@ -259,5 +259,7 @@ BLURBS = {
 'Loop Freezer':'Holds the last six seconds and plays loops from any part of it.',
 'Wave Rhythms':'Overlapping waves that carve rhythms into any sound.',
 'Hold Pedal':'Freezes a chord so you can play over it.',
-'Touch Pad FX':'Up to three of 31 effects controlled together from one pad.',
+'Scratch Deck':'Grabs the last beat of your track and scratches it in one of 16 patterns while a pad is held.',
+ 'Pressure Synth':'A synth played by how hard you press: seven voices from acid line to sub drone.',
+ 'Touch Pad FX':'Up to three of 31 effects controlled together from one pad.',
 }

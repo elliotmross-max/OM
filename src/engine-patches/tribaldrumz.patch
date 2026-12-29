@@ -1,0 +1,15 @@
+diff --git a/src/TribalDrumz.cpp b/src/TribalDrumz.cpp
+index 1e79d4c..b0da592 100644
+--- a/src/TribalDrumz.cpp
++++ b/src/TribalDrumz.cpp
+@@ -608,6 +608,10 @@ private:
+         {
+         case NPads:
+             if (k >= 0 && k < kSounds) hand(k, level, 0);
++            else if (k >= kSounds && k < kSounds + 6) {                 // OM: pads 11-16 are tuned takes, so a 16-pad rack has no silent pads
++                static const int part[6] = {0, 1, 2, 3, 4, 8}, semis[6] = {-5, 5, 7, -6, 6, -5};
++                hand(part[k - kSounds], level, semis[k - kSounds]);
++            }
+             else if (k == KAccent) accHeld_ = true;                     // hold it: everything you hit is accented
+             else if (k == KMute) rollHeld_ = true;                      // hold it: the chosen part rolls
+             else if (k > KAccent && k < KMute) partKey(k);
