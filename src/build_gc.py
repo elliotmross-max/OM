@@ -8,7 +8,7 @@ import names,knobs,cats,presets,more
 STAGE=P(__import__('os').environ.get('OM_PORTS_BUILT','/home/claude/rh/stage'));PORTSRC=P(__import__('os').environ.get('OM_PORTS_SRC','/home/claude/rh/src'))
 PORTNAMES=json.load(open(here.parent/'gc/portnames.json'))
 G=P(__import__('os').environ.get('OM_ENGINES','/home/claude/greasycratez'))
-VERSION='0.7.3'
+VERSION='0.7.4'
 BUILT=__import__('time').strftime('%Y-%m-%dT%H:%M:%SZ',__import__('time').gmtime())
 def run(*a):return subprocess.run(a,check=True,capture_output=True,text=True).stdout
 AUDIT=json.load(open(here.parent/'gc/audit.json'))
@@ -36,6 +36,7 @@ def port_presets(p):
     info_=PORTNAMES[p];top=info_['max'];out=[]
     first=AUDIT['port-'+p]['params'][0]['n']
     for k,n in enumerate(info_['names']):
+        if p in more.SKIP_PORT and k in more.SKIP_PORT[p]:continue
         out.append((text(n if not n.isdigit() else f'Factory {k+1}'),{first:k/top if top else 0.0}))
     return out
 HIDE=re.compile(r'^Unused$|^(Volume|Master Vol.*)$|MPE|\bArp\b|^Seq|Sequencer|\bROM\b|^Finger \d|^String \d Swing|^Bow (Along|Across|Travel|Place|Stroke|In Hand)|\bPage\b|\bDemo\b|^Pin SEQ|^Seq->|^Rhythm( \d)?( To)?$|^Pattern$|^Auto Strum$|^Pad Strum$|^Run$')
@@ -72,9 +73,15 @@ class Bank:
         entries=[]
         for i in listed:
             p=have[i];o=options(p)
+            keep=more.ONLY.get(repo,{}).get(p['n'])
+            if keep:o=[q for q in o if q[0] in keep];assert len(o)==len(keep)
+            cap=more.CAPS.get(repo,{}).get(p['n'])
             if o:
                 self.code.append(f'static const char*const o{k}_{i}[]={{{",".join(cstr(d) for d,_ in o)}}};static const float v{k}_{i}[]={{{",".join("%.5ff"%v for _,v in o)}}};')
                 entries.append(f'{{{i},{cstr(text(p["n"]))},{len(o)},o{k}_{i},v{k}_{i}}}')
+            elif cap:
+                self.code.append(f'static const float c{k}_{i}[]={{{cap:.5f}f}};')
+                entries.append(f'{{{i},{cstr(text(p["n"]))},0,0,c{k}_{i}}}')
             else:entries.append(f'{{{i},{cstr(text(p["n"]))},0,0,0}}')
         def sets(name,pairs):
             self.code.append(f'static const Set {name}[]={{{",".join("{%d,%.5ff}"%q for q in pairs) or "{0,0}"}}};')
@@ -87,17 +94,22 @@ class Bank:
             for name,v in values.items():
                 if name=='@cutoff':name=have[229]['n']
                 if name not in index:sys.exit(f'{label}: preset uses unknown parameter {name}')
+                if isinstance(v,str):v=dict(options(have[index[name]]))[v]
                 pairs.append((index[name],v))
             sets(f'x{k}_{j}',pairs);plist.append(f'{{{cstr(pname)},{len(pairs)},x{k}_{j}}}')
         self.code.append(f'static const Preset r{k}[]={{{",".join(plist) or "{0,0,0}"}}};')
+        show=[]
+        if label in more.SKIP:
+            count,drop=more.SKIP[label];show=[j for j in range(count) if j not in drop]
+            self.code.append(f'static const short h{k}[]={{{",".join(map(str,show))}}};')
         if file is None:file=f'plugins/{repo}/{repo}.so' if (G/repo/'Content').is_dir() else f'plugins/{repo}.so'
         trim=TRIMS.get(f'{self.module}/{ident}',1.0);pages=int(repo==names.DRUMS)
-        self.rows.append((cat,label,f'{{{cstr(label)},{cstr(file)},{cstr(ident)},{{cat}},{program},{len(six)},{len(entries)},q{k},{len(locks)},l{k},{len(starts)},s{k},{len(plist)},r{k},{trim:.4f}f,{pages}}},'))
+        self.rows.append((cat,label,f'{{{cstr(label)},{cstr(file)},{cstr(ident)},{{cat}},{program},{len(six)},{len(entries)},q{k},{len(locks)},l{k},{len(starts)},s{k},{len(plist)},r{k},{trim:.4f}f,{pages},{len(show)},{f"h{k}" if show else 0}}},'))
     def header(self,order):
         rows=sorted(self.rows,key=lambda r:(order.index(r[0]),order[0] and self.rank(r)))
         return ('typedef struct {int i;const char*name;int n;const char*const*opts;const float*vals;} Param;\n'
          'typedef struct {int i;float v;} Set;\ntypedef struct {const char*name;int n;const Set*set;} Preset;\n'
-         'typedef struct {const char*name,*file,*id;int cat,program,knobs,nparams;const Param*params;int nlocks;const Set*locks;int nstarts;const Set*starts;int npresets;const Preset*presets;float trim;int pages;} Row;\n'
+         'typedef struct {const char*name,*file,*id;int cat,program,knobs,nparams;const Param*params;int nlocks;const Set*locks;int nstarts;const Set*starts;int npresets;const Preset*presets;float trim;int pages;int nshow;const short*show;} Row;\n'
          +'\n'.join(self.code)+'\n#define NCAT %d\nstatic const char*const categories[]={%s};\nstatic const Row bank[]={\n'%(len(order),','.join(map(cstr,order)))
          +'\n'.join(r[2].replace('{cat}',str(order.index(r[0]))) for r in rows)+'\n};\n')
     def rank(self,r):
@@ -141,11 +153,12 @@ def rows(which):
         order=list(cats.INSTRUMENTS)+['Voices']
     elif which=='om_fx':
         extra={r:l for members in more.EFFECTS.values() for r,l in members.items()}
-        for c,members in more.EFFECTS.items():cats.EFFECTS[c]=cats.EFFECTS[c]+list(members.values())
+        for c,members in more.EFFECTS.items():cats.EFFECTS[c]=cats.EFFECTS.get(c,[])+list(members.values())
         for repo,label in list(names.FX.items())+list(extra.items()):
             if not label or repo in more.DROPPED:continue
             m=meta(repo);six=[k['parameter'] for k in m.get('knobs',[])+m.get('shiftKnobs',[])] or list(info(repo))[1:7]
-            bank.add(label,repo,slug(label),-1,six,category(cats.EFFECTS,label));bank.repos.append(repo)
+            own=more.PRESETS.get(repo)
+            bank.add(label,repo,slug(label),0 if own else -1,six,category(cats.EFFECTS,label),own=own);bank.repos.append(repo)
         order=list(cats.EFFECTS)
     else:
         repo=names.DRUMS;index={p['n']:i for i,p in info(repo).items()}

@@ -41,4 +41,20 @@ LOCKS = {
  'randomizer':{'Keys':'Play All'},'etchez':{'Play Stop':'Off','Keep Playing':'Off'},'paintedscore':{'Scan':'Freeze'},
 }
 # drive, distortion, fuzz and amp effects are not wanted
-DROPPED=['ampz','crushz','goldz','growlz','harmonicfet','rodentdrive','rockz','skullcrushz','squealz','stadiumz','twinz','vulturez','phatz','bigfuzz','chainsawz','hairz','moltenz','picklez','shriekz']
+DROPPED=['crushz','goldz','growlz','harmonicfet','rodentdrive','rockz','skullcrushz','squealz','stadiumz','twinz','vulturez','phatz','bigfuzz','chainsawz','hairz','moltenz','picklez','shriekz']
+
+# Ampz is in for keys and synths: the four cleaner amps only, with the drive controls held down
+import cats
+cats.EFFECTS['Amps and Cabinets']=['Amp and Cab']   # its label is already in names.py
+LOCKS['ampz']=dict({'Bend':'Off','Edge':0.0,'Amps':'One'},**{n:0.0 for n in ['Starve','Crossover','Choke','Howl','Hum','Loose Tube']})
+ONLY={'ampz':{'Amp':['Tweed','Black Panel','Chime','Jazz Clean']}}
+CAPS={'ampz':{'Gain':.40,'Master':.50,'Input':.50}}
+def _amp(amp,cab,gain,**more):return dict({'Amp':amp,'Cabinet':cab,'Gain':gain,'Master':.45,'Input':.5,'Air':.14,'Amps':'One'},**more)
+PRESETS={'ampz':[('Suitcase Keys',_amp('Tweed','1x15 Combo',.22,Air=.24,Level=0.6250)),('Black Panel Clean',_amp('Black Panel','2x12 Black',.25,Air=.20,Level=0.7500)),
+ ('Jazz Wide',_amp('Jazz Clean','2x12 Jazz',.30,Air=.16,Level=0.8056)),('Glass Chime',_amp('Chime','2x12 Chime',.22,Treble=.55,Level=0.7639)),
+ ('Organ Rotor',_amp('Black Panel','Rotor',.25,Wild=.14,Level=0.7500)),('Warm Synth',_amp('Tweed','4x10 Tweed',.34,Treble=.45,Level=0.6250)),
+ ('Small Box',_amp('Jazz Clean','Pocket Radio',.30,Level=0.8056)),('Old Gramophone',_amp('Black Panel','Gramophone',.22,Wild=.35,Level=0.6667))]}
+
+# repeats, left out: a plain "Init" that sounds the same as the first named preset, and pairs stored twice
+SKIP={l:(21,[0]) for l in ['Drift Room Echo','Two Clock Echo','Optical Split Trem','Three Path']}
+SKIP_PORT={'guru600':set(range(6,127,10))}

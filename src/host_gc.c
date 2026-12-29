@@ -96,8 +96,11 @@ static int locked(int row,int i){for(int j=0;j<bank[row].nlocks;j++)if(bank[row]
 static void lock(AEffect*x,int row){
  for(int j=0;j<bank[row].nlocks;j++)if(bank[row].locks[j].i<x->numParams)x->setParameter(x,bank[row].locks[j].i,bank[row].locks[j].v);
 }
+/* preset number as listed -> the engine's own number, where repeats are left out */
+static int factory(int row,int p){return bank[row].nshow&&p>=0&&p<bank[row].nshow?bank[row].show[p]:p;}
 static int programs(AEffect*x,int row){
  if(bank[row].npresets)return bank[row].npresets;
+ if(bank[row].nshow)return bank[row].nshow;
  return bank[row].program<0&&x->numPrograms>1?(x->numPrograms>128?128:x->numPrograms):0;
 }
 static void pick_program(Knobs*k,AEffect*x,int row,int p){
@@ -107,14 +110,14 @@ static void pick_program(Knobs*k,AEffect*x,int row,int p){
   const Preset*q=&bank[row].presets[p];
   x->dispatcher(x,2,0,bank[row].program>=0?bank[row].program:0,NULL,0);
   for(int j=0;j<q->n;j++)if(q->set[j].i<x->numParams){x->setParameter(x,q->set[j].i,q->set[j].v);k->touched[q->set[j].i]=1;}
- }else x->dispatcher(x,2,0,p,NULL,0);
+ }else x->dispatcher(x,2,0,factory(row,p),NULL,0);
  lock(x,row);
 }
 /* a fresh row: its engine's preset, then ours */
 static void reset_knobs(Knobs*k,AEffect*x,int row){
  memset(k,0,sizeof *k);k->level=.5f;
  x->dispatcher(x,2,0,bank[row].program>=0?bank[row].program:0,NULL,0);
- if(bank[row].npresets)pick_program(k,x,row,0);
+ if(bank[row].npresets||bank[row].nshow)pick_program(k,x,row,0);
  for(int j=0;j<bank[row].nstarts;j++){int i=bank[row].starts[j].i;if(i<x->numParams){x->setParameter(x,i,bank[row].starts[j].v);k->touched[i]=1;}}
  lock(x,row);
 }
@@ -130,6 +133,11 @@ static void apply(Knobs*k,AEffect*x,int row,const char*v){
   x->setParameter(x,(int)i,fminf(1,fmaxf(0,f)));k->touched[i]=1;
  }
 }
+static int slow_to_listen(const char*file){
+ static const char*const who[]={"hypernova.so","machinez.so","mixtapez.so","pawnz.so","revolver.so","samplemorphz.so","spoolz.so","strain.so","strataz.so","tailz.so"};
+ for(unsigned i=0;i<sizeof who/sizeof *who;i++)if(strstr(file,who[i]))return 1;
+ return 0;
+}
 static void *loader(void*ptr){
  State*s=ptr;int last=-1;
  while(!atomic_load(&s->stop)){
@@ -138,6 +146,8 @@ static void *loader(void*ptr){
   if(n==last){usleep(10000);continue;}
   last=n;
   Engine a=open_engine(s,n);
+  /* some engines ignore preset picks for up to 2 s after loading: hand them over after that, or a saved preset is lost */
+  if(a.fx&&slow_to_listen(bank[n].file))for(int w=0;w<215&&!atomic_load(&s->stop)&&n==atomic_load(&s->target);w++)usleep(10000);
   if(!a.fx||n!=atomic_load(&s->target)){s->failed=!a.fx;drop(a);last=-1;if(!a.fx)last=n;continue;}
   Knobs k;reset_knobs(&k,a.fx,n);
   pthread_mutex_lock(&s->lock);
@@ -228,7 +238,7 @@ static void set(void*ptr,const char*key,const char*v){
    char*end;long p=strtol(v,&end,10);
    if(end==v||*end){
     for(int j=0,n=programs(x,row);j<n;j++){
-     char name[64]="";if(bank[row].npresets)snprintf(name,64,"%s",bank[row].presets[j].name);else x->dispatcher(x,29,j,0,name,0);
+     char name[64]="";if(bank[row].npresets)snprintf(name,64,"%s",bank[row].presets[j].name);else x->dispatcher(x,29,factory(row,j),0,name,0);
      if(!strcmp(name,v)){p=j;break;}
     }
    }
@@ -239,7 +249,8 @@ static void set(void*ptr,const char*key,const char*v){
    if(q&&q->n){                                    /* a switch or selector: by name, or by place in the list */
     for(int j=0;j<q->n;j++)if(!strcmp(q->opts[j],v)){f=q->vals[j];break;}
     if(!isfinite(f)){char*end;long j=strtol(v,&end,10);if(end!=v&&j>=0&&j<q->n)f=q->vals[j];}
-   }else{char*end;f=strtof(v,&end);if(end==v)f=NAN;}
+   }else{char*end;f=strtof(v,&end);if(end==v)f=NAN;
+    else if(q&&q->vals)f=fminf(1,fmaxf(0,f))*q->vals[0];}   /* a control with a ceiling: its full turn stops there */
    if(isfinite(f)){
     if(q&&(!strcmp(q->name,"Preset")||!strcmp(q->name,"Kit")||!strcmp(q->name,"Factory Program")||!strcmp(q->name,"Machine")))memset(s->k.touched,0,sizeof s->k.touched);
     x->setParameter(x,i,fminf(1,fmaxf(0,f)));s->k.touched[i]=1;
@@ -266,7 +277,7 @@ static int describe(State*s,int hierarchy,char*b,int len){
  if(count){
   ADD("{\"key\":\"program\",\"name\":\"Preset\",\"type\":\"enum\",\"options\":[");
   for(int j=0;j<count;j++){
-   char name[64]="";if(r->npresets)snprintf(name,64,"%s",r->presets[j].name);else x->dispatcher(x,29,j,0,name,0);
+   char name[64]="";if(r->npresets)snprintf(name,64,"%s",r->presets[j].name);else x->dispatcher(x,29,factory(row,j),0,name,0);
    clean(name);name[31]=0;ADD("%s\"%s\"",j?",":"",name);
   }
   ADD("]}");first=0;
@@ -315,7 +326,7 @@ static int get(void*ptr,const char*key,char*b,int len){
  else if(!strcmp(key,"program"))r=snprintf(b,len,"%d",s->k.program);
  else if(!strcmp(key,"level"))r=snprintf(b,len,"%.4f",s->k.level);
  else if(!strcmp(key,"preset_note")){
-  char name[64]="";if(bank[row].npresets)snprintf(name,64,"%s",bank[row].presets[s->k.program].name);else if(programs(x,row))x->dispatcher(x,29,s->k.program,0,name,0);
+  char name[64]="";if(bank[row].npresets)snprintf(name,64,"%s",bank[row].presets[s->k.program].name);else if(programs(x,row))x->dispatcher(x,29,factory(row,s->k.program),0,name,0);
   r=snprintf(b,len,"%s",s->rest?"CPU limit reached":update_ready()?"Update available":name);
  }else if(!strcmp(key,"state")){
   int used=snprintf(b,len,"{\"id\":\"%s\",\"program\":%d,\"level\":%.4f",bank[row].id,s->k.program,s->k.level);
@@ -323,6 +334,7 @@ static int get(void*ptr,const char*key,char*b,int len){
   ADD("}");r=used<len?used:-1;
  }else if(i>=0&&i<x->numParams){
   const Param*q=param_of(row,i);float f=x->getParameter(x,i);
+  if(q&&!q->n&&q->vals)f=fminf(1,f/q->vals[0]);
   r=q&&q->n?snprintf(b,len,"%d",place(q,f)):snprintf(b,len,"%.4f",f);
  }
  pthread_mutex_unlock(&s->lock);return r;

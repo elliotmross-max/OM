@@ -7,6 +7,7 @@ OM is built on other people's open-source engines. Each release download carries
 - [acidgenez](https://github.com/GreasyCratez/acidgenez) `5db58ff13e42`
 - [acousticz](https://github.com/GreasyCratez/acousticz) `d389e38716a4`
 - [alloyz](https://github.com/GreasyCratez/alloyz) `4c45fdcee259`
+- [ampz](https://github.com/GreasyCratez/ampz) `979ae8ddd911`
 - [atomz](https://github.com/GreasyCratez/atomz) `446b668d2aac`
 - [backspinz](https://github.com/GreasyCratez/backspinz) `278cfd7246d9`
 - [bandz](https://github.com/GreasyCratez/bandz) `927a58634c70`
