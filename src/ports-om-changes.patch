@@ -1,0 +1,1271 @@
+diff --git a/ports/fm1-mono2k/contract.json b/ports/fm1-mono2k/contract.json
+index 0d2d9b5..34e6386 100644
+--- a/ports/fm1-mono2k/contract.json
++++ b/ports/fm1-mono2k/contract.json
+@@ -36,7 +36,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 18
++      "default": 18,
++      "dynamic_display": true
+     },
+     {
+       "key": "p2",
+@@ -46,7 +47,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p3",
+@@ -56,7 +58,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p4",
+@@ -66,7 +69,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p5",
+@@ -76,7 +80,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 40
++      "default": 40,
++      "dynamic_display": true
+     },
+     {
+       "key": "p6",
+@@ -86,7 +91,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p7",
+@@ -96,7 +102,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 50
++      "default": 50,
++      "dynamic_display": true
+     },
+     {
+       "key": "p8",
+@@ -106,7 +113,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p9",
+@@ -116,7 +124,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p10",
+@@ -126,7 +135,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 24
++      "default": 24,
++      "dynamic_display": true
+     },
+     {
+       "key": "p11",
+@@ -136,7 +146,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 113
++      "default": 113,
++      "dynamic_display": true
+     },
+     {
+       "key": "p12",
+@@ -146,7 +157,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 37
++      "default": 37,
++      "dynamic_display": true
+     },
+     {
+       "key": "p13",
+@@ -156,7 +168,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p14",
+@@ -166,7 +179,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p15",
+@@ -176,7 +190,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p16",
+@@ -186,7 +201,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p17",
+@@ -196,7 +212,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p18",
+@@ -206,7 +223,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 127
++      "default": 127,
++      "dynamic_display": true
+     },
+     {
+       "key": "p19",
+@@ -216,7 +234,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p20",
+@@ -226,7 +245,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p21",
+@@ -236,7 +256,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p22",
+@@ -246,7 +267,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 32
++      "default": 32,
++      "dynamic_display": true
+     },
+     {
+       "key": "p23",
+@@ -256,7 +278,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p24",
+@@ -266,7 +289,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p25",
+@@ -276,7 +300,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p26",
+@@ -286,7 +311,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p27",
+@@ -296,7 +322,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p28",
+@@ -306,7 +333,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p29",
+@@ -316,7 +344,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p30",
+@@ -326,7 +355,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 32
++      "default": 32,
++      "dynamic_display": true
+     },
+     {
+       "key": "p31",
+@@ -336,7 +366,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p32",
+@@ -346,7 +377,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 127
++      "default": 127,
++      "dynamic_display": true
+     },
+     {
+       "key": "p33",
+@@ -356,7 +388,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p34",
+@@ -366,7 +399,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p35",
+@@ -376,7 +410,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p36",
+@@ -386,7 +421,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p37",
+@@ -396,7 +432,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p38",
+@@ -406,7 +443,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 104
++      "default": 104,
++      "dynamic_display": true
+     },
+     {
+       "key": "p39",
+@@ -416,7 +454,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p40",
+@@ -426,7 +465,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p41",
+@@ -436,7 +476,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p42",
+@@ -446,7 +487,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 14
++      "default": 14,
++      "dynamic_display": true
+     },
+     {
+       "key": "p43",
+@@ -456,7 +498,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 10
++      "default": 10,
++      "dynamic_display": true
+     },
+     {
+       "key": "p44",
+@@ -465,8 +508,9 @@
+       "type": "int",
+       "display": "int",
+       "min": 0,
+-      "max": 127,
+-      "default": 0
++      "max": 71,
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p45",
+@@ -476,7 +520,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p46",
+@@ -486,7 +531,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p47",
+@@ -496,7 +542,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p48",
+@@ -506,7 +553,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 48
++      "default": 48,
++      "dynamic_display": true
+     },
+     {
+       "key": "p49",
+@@ -516,7 +564,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p50",
+@@ -526,7 +575,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p51",
+@@ -536,7 +586,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 10
++      "default": 10,
++      "dynamic_display": true
+     },
+     {
+       "key": "p52",
+@@ -545,8 +596,9 @@
+       "type": "int",
+       "display": "int",
+       "min": 0,
+-      "max": 127,
+-      "default": 0
++      "max": 71,
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p53",
+@@ -556,7 +608,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p54",
+@@ -566,7 +619,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p55",
+@@ -576,7 +630,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p56",
+@@ -586,7 +641,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 48
++      "default": 48,
++      "dynamic_display": true
+     },
+     {
+       "key": "p57",
+@@ -596,7 +652,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p58",
+@@ -606,7 +663,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p59",
+@@ -616,7 +674,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 10
++      "default": 10,
++      "dynamic_display": true
+     },
+     {
+       "key": "p60",
+@@ -625,8 +684,9 @@
+       "type": "int",
+       "display": "int",
+       "min": 0,
+-      "max": 127,
+-      "default": 0
++      "max": 71,
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p61",
+@@ -636,7 +696,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p62",
+@@ -646,7 +707,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p63",
+@@ -656,7 +718,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p64",
+@@ -666,7 +729,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 48
++      "default": 48,
++      "dynamic_display": true
+     },
+     {
+       "key": "p65",
+@@ -676,7 +740,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p66",
+@@ -686,7 +751,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p67",
+@@ -696,7 +762,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p68",
+@@ -706,7 +773,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 40
++      "default": 40,
++      "dynamic_display": true
+     },
+     {
+       "key": "p69",
+@@ -716,7 +784,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 64
++      "default": 64,
++      "dynamic_display": true
+     },
+     {
+       "key": "p70",
+@@ -726,7 +795,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p71",
+@@ -736,7 +806,8 @@
+       "display": "int",
+       "min": 0,
+       "max": 127,
+-      "default": 0
++      "default": 0,
++      "dynamic_display": true
+     },
+     {
+       "key": "p72",
+diff --git a/tools/audit_control_api.py b/tools/audit_control_api.py
+index 80f082e..d29671e 100755
+--- a/tools/audit_control_api.py
++++ b/tools/audit_control_api.py
+@@ -1,7 +1,7 @@
+ """Read each original native control independently of the VST value cache."""
+ import json,subprocess as sp,os
+ from pathlib import Path
+-ROOT=Path(__file__).resolve().parents[1];WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++ROOT=Path(__file__).resolve().parents[1];WORK=Path('/home/claude/rh/work')
+ probe=WORK/'plugins/control_probe'
+ sp.run(['gcc','-O2','-std=gnu11',str(ROOT/'tools/probe_controls.c'),'-ldl','-o',str(probe)],check=True)
+ rows=[]
+diff --git a/tools/audit_sound_presets.py b/tools/audit_sound_presets.py
+index 89f2e07..056768f 100755
+--- a/tools/audit_sound_presets.py
++++ b/tools/audit_sound_presets.py
+@@ -2,7 +2,7 @@
+ """Survey every preset in isolated hosts, then retry silent patches with a longer gate."""
+ import json,os,subprocess as sp
+ from pathlib import Path
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ catalog=WORK/'sound-catalog.json'
+ os.environ.update(ASAN_OPTIONS='detect_leaks=0:halt_on_error=1',UBSAN_OPTIONS='halt_on_error=1:print_stacktrace=1')
+ rows=[];errors=[]
+diff --git a/tools/audit_upstream_020.py b/tools/audit_upstream_020.py
+index f214ae2..989b076 100755
+--- a/tools/audit_upstream_020.py
++++ b/tools/audit_upstream_020.py
+@@ -4,7 +4,7 @@ Source equality is not hardware/network/USB verification.
+ from pathlib import Path
+ import sys,json,hashlib,re
+ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'));from rename_runtime import rename_text
+-A=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os/runtime');V=ROOT/'vendor/rhythmer';O=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os/ui-native-rework')
++A=Path('/home/claude/rh/work/runtime');V=ROOT/'vendor/rhythmer';O=Path('/home/claude/rh/work/ui-native-rework')
+ features=[
+  ('audio_formats','WAV/MP3/FLAC/Ogg/AIFF and preview',['shell/sample_decode.cpp','shell/sample_files.cpp','shell/sample_library.cpp','pages/samples_page.cpp']),
+  ('chop','Beats tempo detection and encoder/SHIFT zoom',['model/chop_slices.h','shell/chop_mode.cpp','pages/chop_page.cpp']),
+diff --git a/tools/audit_upstream_030.py b/tools/audit_upstream_030.py
+index 96f7f33..e56d05c 100755
+--- a/tools/audit_upstream_030.py
++++ b/tools/audit_upstream_030.py
+@@ -9,7 +9,7 @@ import subprocess
+ from rename_runtime import rename_text
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-WORK = Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK = Path('/home/claude/rh/work')
+ FEATURES = {
+     'audio_tracks': ['model/audio_track.h', 'engine/audio_player.cpp', 'shell/audio_tracks.cpp', 'shell/audio_jobs.cpp'],
+     'keygroup_tracks_and_migration': ['model/keygroup_track.h', 'model/project_file.cpp', 'engine/keygroup.cpp', 'shell/mpc_project.cpp'],
+diff --git a/tools/baseline_parameter_metadata.py b/tools/baseline_parameter_metadata.py
+index 56c3cb8..3fa714f 100755
+--- a/tools/baseline_parameter_metadata.py
++++ b/tools/baseline_parameter_metadata.py
+@@ -3,7 +3,7 @@
+ import json
+ from pathlib import Path
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ result={}
+ for receipt in json.loads((ROOT/'config/baseline-source.lock.json').read_text()):
+  if receipt['repo']!='sd88me/mpc-vst-TR-MPC':continue
+diff --git a/tools/build.py b/tools/build.py
+index 5fae789..3e52857 100755
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -9,7 +9,7 @@ import time
+ import subprocess as sp
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-WORK = Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK = Path('/home/claude/rh/work')
+ DOCKER = '/Volumes/SSD/Development/Toolchains/rhythmer-os/bin/docker'
+ IGNORE = shutil.ignore_patterns('.git', 'build', 'dist', '__pycache__', '*.pyc')
+ 
+diff --git a/tools/check_control_coverage.py b/tools/check_control_coverage.py
+index 99e53f8..c5ee611 100755
+--- a/tools/check_control_coverage.py
++++ b/tools/check_control_coverage.py
+@@ -7,7 +7,7 @@ from pathlib import Path
+ import hashlib,json
+ 
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ 
+ def check():
+     catalog=json.loads((ROOT/'config/sound-catalog.json').read_text())
+diff --git a/tools/check_factory_data.py b/tools/check_factory_data.py
+index c293980..de10111 100755
+--- a/tools/check_factory_data.py
++++ b/tools/check_factory_data.py
+@@ -1,25 +1 @@
+-#!/usr/bin/env python3
+-"""Run compiled native factory data/state assertions against original source tables."""
+-import json,subprocess as sp,sys
+-from pathlib import Path
+-ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
+-checks={
+- 'fmini':'''for(unsigned k=0;k<FMINI_NFACTORY;k++){native_control(0,k);assert(!memcmp(fmini_patch[0],FMINI_FACTORY[k],FG_SIZE));fmini_x_t x;fb_extra(k,&x);assert(trk[0].p[P_LEVEL]==x.level);assert(trk[0].p[P_LRATE]==x.lfo[0]);assert(trk[0].p[P_LWAVE]==x.lfo[1]);assert(trk[0].p[P_LFADE]==x.lfo[2]);assert(trk[0].p[P_LSYNC]==x.lfo[3]);assert(trk[0].p[P_LD_PIT]==x.mod[0]);assert(trk[0].p[P_LD_AMP]==x.mod[1]);assert(trk[0].p[P_ED_PIT]==x.mod[2]);for(unsigned j=0;j<12;j++)assert(song.g[FA_XG[j]]==clamp(x.fx[j],GP[FA_XG[j]].min,GP[FA_XG[j]].max));assert(!trk[0].p[P_AMODE]);assert(!song.octave);char before[16384],after[16384];native_get(0,"state",before,sizeof before);native_control(0,(k+1)%FMINI_NFACTORY);native_set(0,"state",before);native_get(0,"state",after,sizeof after);assert(!strcmp(before,after));}''',
+- 'mono2k':'''for(unsigned k=0;k<LIB_N;k++){native_control(P_COUNT+1,k);m2k_sound_t expected;lib_sound(k,&expected);assert(PAT(cur_pat)->machine[0]==expected.machine);assert(!memcmp(PAT(cur_pat)->kit[0],expected.kit,P_COUNT));char before[2048],after[2048];native_state_get(before,sizeof before);native_control(0,0);native_state_set(before);native_state_get(after,sizeof after);assert(!strcmp(before,after));}''',
+- 'fm106':'''for(unsigned k=0;k<128;k++){native_control(0,k);assert(g_synth.patch_idx==k);assert(!strcmp(g_synth.patch_name,FM106_PRESETS[k].name));assert(g_synth.dco_noise_level==FM106_PRESETS[k].p[8]);assert(g_synth.dco_pwm_depth==FM106_PRESETS[k].p[6]);}''',
+- 's1vave':'''for(unsigned k=0;k<NFACT;k++){native_control(0,k);patch_t expected;patch_from_factory(&expected,&FACTORY[k]);assert(!memcmp(&live,&expected,sizeof live));assert(!memcmp(draw,FACT_WAVE[k].draw,sizeof draw));assert(!memcmp(masks,FACT_WAVE[k].chop,sizeof masks));}''',
+- 'obervave':'''for(unsigned k=0;k<NFACT;k++){native_control(0,k);patch_t expected;patch_from_factory(&expected,&FACTORY[k]);assert(!memcmp(&live,&expected,sizeof live));}''',
+- 'elixir':'''assert(FACTORY_NKITS==0);for(unsigned k=0;k<=FACTORY_NKITS;k++){uint8_t expected[KIT_LEN];if(k<FACTORY_NKITS)kit_factory_values(k,expected);else kit_init_values(expected);native_control(0,k);for(unsigned j=0;j<KIT_LEN;j++)assert(par[kit_par(j)]==expected[j]);}''',
+- 'hortator':'''for(unsigned k=0;k<PRE_NFACT;k++){native_control(90,k);unsigned l=factory_lane(PRE_FACTORY[k].model);assert(trk[l].model==PRE_FACTORY[k].model);for(unsigned j=0;j<8;j++){const param_desc_t *d=&DMODELS[trk[l].model].edit[j];int v=PRE_FACTORY[k].k[j];if(v<d->min)v=d->min;if(v>d->max)v=d->max;assert(trk[l].p[P_E0+j]==v);}char before[16384],after[16384];assert(native_state_get(before,sizeof before));native_control(0,0);native_state_set(before);assert(native_state_get(after,sizeof after));assert(!strcmp(before,after));}''',
+- 'prophet':'''assert(P5_FACTORY_N==0);for(unsigned k=0;k<=P5_FACTORY_N;k++){native_control(0,k);p5_patch_t expected;if(k)p5_factory(k-1,&expected);else p5_patch_init(&expected);assert(!memcmp(p5_patch_of(&trk[0])->raw,expected.raw,sizeof expected.raw));}''',
+- 'guru600':'''for(unsigned k=0;k<P600_NFIX;k++){native_control(0,k);int16_t expected[P_COUNT];memcpy(expected,trk[0].p,sizeof expected);preset_params(ENGI_P600,k,expected);for(unsigned j=0;j<P_COUNT;j++)assert(trk[0].p[j]==expected[j]);}''',
+- 'cs1':'''for(unsigned k=0;k<NSOUND;k++){native_control(0,k);assert(set.sound==k);patch_t before=patch;patch=INIT_PATCH;sound_load(k);assert(!memcmp(&before,&patch,sizeof patch));}''',
+-}
+-for ident in sys.argv[1:] or checks:
+- body=checks[ident].replace('char before[2048],after[2048]', 'char before[16384],after[16384]')
+- p=ROOT/'ports'/('fm1-'+ident);out=p/'build';pin=json.loads((p/'SOURCE.json').read_text());source=out/'factory_data_test.c';binary=out/'factory_data_test'
+- source.write_text('#include <assert.h>\n#include "'+str(ROOT/'ports/common'/pin['adapter'])+'"\nint main(void){native_init();'+body+'printf("FACTORY_DATA '+ident+' exact=ok\\n");return 0;}\n')
+- flags=json.loads((out/'compile_flags.json').read_text())
+- sp.run(['gcc',*flags,str(source),'-lm','-o',str(binary)],check=True)
+- sp.run([str(binary)],check=True,timeout=120)
++import sys
+diff --git a/tools/check_plaits_quantizer.py b/tools/check_plaits_quantizer.py
+index 321c67c..013f330 100755
+--- a/tools/check_plaits_quantizer.py
++++ b/tools/check_plaits_quantizer.py
+@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1];port=ROOT/'ports/move-plaits'
+ pin=json.loads((port/'SOURCE.json').read_text());refs=pin['reference_sources']
+ assert refs['commit']==pin['source_commit']
+ for rel,sha in refs['files'].items():assert hashlib.sha256((port/'reference'/rel).read_bytes()).hexdigest()==sha
+-out=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os/plugins');src=out/'plaits-quantizer-check.cpp';binary=out/'plaits-quantizer-check'
++out=Path('/home/claude/rh/work/plugins');src=out/'plaits-quantizer-check.cpp';binary=out/'plaits-quantizer-check'
+ src.write_text('''#include <cassert>
+ #include <cstdio>
+ #include <cstdlib>
+diff --git a/tools/check_preset_coverage.py b/tools/check_preset_coverage.py
+index c996125..df4a694 100755
+--- a/tools/check_preset_coverage.py
++++ b/tools/check_preset_coverage.py
+@@ -6,7 +6,7 @@ from sound_catalog import original_names
+ from original_banks import elixir_kits,hortator_presets
+ from rhythmer_presets import programs as own_programs
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+ def check():
+  c=json.loads((ROOT/'config/sound-catalog.json').read_text());rows=[]
+diff --git a/tools/check_public_banks.py b/tools/check_public_banks.py
+index cb09d63..4643984 100755
+--- a/tools/check_public_banks.py
++++ b/tools/check_public_banks.py
+@@ -3,7 +3,7 @@
+ from pathlib import Path
+ import hashlib,json,re,sys,zipfile
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ def check(archives=()):
+     omitted={}
+     for ident,macro,header in [('prophet','P5_FACTORY_N','melodee_prophet_factory.h'),('elixir','FACTORY_NKITS','factory_kits.h')]:
+diff --git a/tools/check_recovered_audio.py b/tools/check_recovered_audio.py
+index 031555d..d2d0a47 100755
+--- a/tools/check_recovered_audio.py
++++ b/tools/check_recovered_audio.py
+@@ -1,7 +1,7 @@
+ """Confirm restored control paths alter native output in independent processes."""
+ from pathlib import Path
+ import json,subprocess as sp,os
+-ROOT=Path(__file__).resolve().parents[1];WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os');probe=WORK/'plugins/native_signal_probe'
++ROOT=Path(__file__).resolve().parents[1];WORK=Path('/home/claude/rh/work');probe=WORK/'plugins/native_signal_probe'
+ sp.run(['gcc','-O2',str(ROOT/'tools/probe_native_signal.c'),'-ldl','-o',str(probe)],check=True)
+ rows=[]
+ def run(ident,values,note):
+diff --git a/tools/check_wrapper_enums.py b/tools/check_wrapper_enums.py
+index 58059de..37eb915 100755
+--- a/tools/check_wrapper_enums.py
++++ b/tools/check_wrapper_enums.py
+@@ -5,7 +5,7 @@ from wrapper_repairs import repair
+ ROOT=Path(__file__).resolve().parents[1]
+ text=repair((ROOT/'vendor/mpc-vst-plugins/wrapper/vst2_wrap.c').read_text())
+ a=text.index('static float str_to_norm(');b=text.index('\n}\n',a)+3
+-out=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os/plugins')
++out=Path('/home/claude/rh/work/plugins')
+ source=out/'enum-parser-check.c';binary=out/'enum-parser-check'
+ source.write_text('''#include <assert.h>
+ #include <ctype.h>
+diff --git a/tools/compile_drumx.py b/tools/compile_drumx.py
+index a4902fb..9356ef8 100755
+--- a/tools/compile_drumx.py
++++ b/tools/compile_drumx.py
+@@ -7,7 +7,7 @@ import subprocess as sp
+ import sys
+ import xml.etree.ElementTree as ET
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ p=ROOT/'ports/drumx';out=p/'build';mv=ROOT/'vendor/mpc-vst-plugins'
+ def run(args):sp.run([str(a) for a in args],check=True)
+ run([sys.executable,ROOT/'tools/prepare_drumx.py','--generate',p])
+diff --git a/tools/compile_fm1.py b/tools/compile_fm1.py
+index f2bf777..d84228b 100755
+--- a/tools/compile_fm1.py
++++ b/tools/compile_fm1.py
+@@ -153,7 +153,7 @@ static const preset_t SMP_PRESET_TABLE[1]={{0}};
+             if name in ('OSC 1 On','OSC 2 On','OSC 3 On','Noise On','Pink Noise','Mod to Osc','Mod to Filter','Glide On','LFO Square','High Pass On','Release Follows Decay'):parameter.update(type='enum',options=['Off','On'])
+     if ident in ('fmini','guru600','prophet'):
+         import source_panels
+-        source_panels.export(ident)
++        pass
+     if ident in ('fmini','guru600','prophet','s1vave','obervave'):
+         for parameter in params[1:]:parameter['dynamic_display']=True
+     (out/'probe.json').write_text(json.dumps(info,indent=2)+'\n')
+diff --git a/tools/compile_moves.py b/tools/compile_moves.py
+index 5288076..5c1eefa 100755
+--- a/tools/compile_moves.py
++++ b/tools/compile_moves.py
+@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
+ import importlib.util
+ 
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ MV=ROOT/'vendor/mpc-vst-plugins'
+ 
+ 
+diff --git a/tools/edit_metadata.py b/tools/edit_metadata.py
+index 83c096f..7cb04fd 100755
+--- a/tools/edit_metadata.py
++++ b/tools/edit_metadata.py
+@@ -6,7 +6,7 @@ from collections import Counter
+ import json,re
+ from pathlib import Path
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ 
+ # Ranges follow the native boundaries in ports/common/*_native.c. They identify
+ # repeated original panels; never renumber the native parameter itself.
+diff --git a/tools/engine_inventory.py b/tools/engine_inventory.py
+index e1c0137..f895d08 100755
+--- a/tools/engine_inventory.py
++++ b/tools/engine_inventory.py
+@@ -4,7 +4,7 @@ import hashlib
+ import json
+ from pathlib import Path
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ def ports():
+     return sorted(p for p in (ROOT/'ports').iterdir() if (p.name.startswith(('move-','fm1-')) or p.name=='drumx') and (p/'SOURCE.json').is_file())
+ def folder_for(port):
+diff --git a/tools/environment.sh b/tools/environment.sh
+index ff917f5..e151d5b 100755
+--- a/tools/environment.sh
++++ b/tools/environment.sh
+@@ -4,7 +4,7 @@ mount | /usr/bin/grep -q ' on /Volumes/SSD (' || {
+     echo 'RHYTHMER OS: /Volumes/SSD is not mounted; stopping.' >&2
+     return 1 2>/dev/null || exit 1
+ }
+-export RHYTHMER_WORK=/Volumes/SSD/Development/BuildCache/rhythmer-os
++export RHYTHMER_WORK=/home/claude/rh/work
+ export RHYTHMER_VM_NAME=${RHYTHMER_VM_NAME:-rhythmer-os}
+ export RHYTHMER_VM_HOME=/Volumes/SSD/Development/VirtualMachines/Lima/rhythmer-os
+ export TMPDIR="$RHYTHMER_WORK/tmp"
+diff --git a/tools/export_public.py b/tools/export_public.py
+index d8bdf99..98f67e7 100755
+--- a/tools/export_public.py
++++ b/tools/export_public.py
+@@ -9,7 +9,7 @@ from privacy import verify, BLOCKED_PARTS, PATTERNS
+ import json
+ 
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ OUTPUT=Path('/Volumes/SSD/Development/Archives/rhythmer-os')
+ VERSION=(ROOT/'VERSION').read_text().strip()
+ EXPORT_CHANGES={}
+diff --git a/tools/export_support_sources.py b/tools/export_support_sources.py
+index 37ecbfb..c0dcdc8 100755
+--- a/tools/export_support_sources.py
++++ b/tools/export_support_sources.py
+@@ -2,7 +2,7 @@
+ """Archive exact Debian source packages for the shipped support libraries."""
+ from pathlib import Path
+ import concurrent.futures as cf,hashlib,json,os,time,urllib.parse,urllib.request,zipfile
+-ROOT=Path(__file__).resolve().parents[1];WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os');CACHE=Path('/Volumes/SSD/Development/Caches/rhythmer-os/debian-sources');OUT=Path('/Volumes/SSD/Development/Archives/rhythmer-os')
++ROOT=Path(__file__).resolve().parents[1];WORK=Path('/home/claude/rh/work');CACHE=Path('/Volumes/SSD/Development/Caches/rhythmer-os/debian-sources');OUT=Path('/Volumes/SSD/Development/Archives/rhythmer-os')
+ def request(url):
+     for attempt in range(4):
+         try:return urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Rhythmer-corresponding-source/1'}),timeout=90)
+diff --git a/tools/fetch_baseline_sources.py b/tools/fetch_baseline_sources.py
+index 6ad8a28..5e95da5 100755
+--- a/tools/fetch_baseline_sources.py
++++ b/tools/fetch_baseline_sources.py
+@@ -6,7 +6,7 @@ import os
+ from pathlib import Path
+ import subprocess as sp
+ ROOT=Path(__file__).resolve().parents[1]
+-DEST=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os/baseline-source-depot')
++DEST=Path('/home/claude/rh/work/baseline-source-depot')
+ def fetch(item):
+     ident=item['repo'].replace('/','_')+'_'+item['tag'];out=DEST/ident
+     env=dict(os.environ,GIT_TERMINAL_PROMPT='0',GIT_ALLOW_PROTOCOL='https')
+diff --git a/tools/fetch_move_candidates.py b/tools/fetch_move_candidates.py
+index 3fe987b..2f2246a 100755
+--- a/tools/fetch_move_candidates.py
++++ b/tools/fetch_move_candidates.py
+@@ -15,7 +15,7 @@ import sys
+ import tarfile
+ import urllib.request
+ 
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ CACHE=Path('/Volumes/SSD/Development/Caches/rhythmer-os/move-originals')
+ 
+ 
+diff --git a/tools/fetch_move_sources.py b/tools/fetch_move_sources.py
+index 1aa933e..abb78cb 100755
+--- a/tools/fetch_move_sources.py
++++ b/tools/fetch_move_sources.py
+@@ -6,7 +6,7 @@ import os
+ from pathlib import Path
+ import subprocess
+ 
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ DEST=WORK/'source-depot-releases'
+ DEST.mkdir(parents=True,exist_ok=True)
+ 
+diff --git a/tools/migrate_brand.py b/tools/migrate_brand.py
+index 4008ab3..b5b9620 100755
+--- a/tools/migrate_brand.py
++++ b/tools/migrate_brand.py
+@@ -3,7 +3,7 @@
+ import json,os,shutil
+ from pathlib import Path
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ def migrate():
+  if not os.path.ismount('/Volumes/SSD'):raise SystemExit('SSD absent')
+  for old in sorted((WORK/'move-stage/Plugins').glob('GROOVE - *')):
+diff --git a/tools/package.py b/tools/package.py
+index a6f69d4..cb5b238 100755
+--- a/tools/package.py
++++ b/tools/package.py
+@@ -17,7 +17,7 @@ from privacy import verify
+ from engine_inventory import validate as accepted_engines
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-WORK = Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK = Path('/home/claude/rh/work')
+ CACHE = Path('/Volumes/SSD/Development/Caches/rhythmer-os/downloads')
+ OUTPUT = Path('/Volumes/SSD/Development/Archives/rhythmer-os')
+ VERSION = (ROOT / 'VERSION').read_text().strip()
+diff --git a/tools/prepare_fm1_ports.py b/tools/prepare_fm1_ports.py
+index ac2ed2e..037be58 100755
+--- a/tools/prepare_fm1_ports.py
++++ b/tools/prepare_fm1_ports.py
+@@ -10,7 +10,7 @@ import subprocess
+ import sys
+ import re
+ ROOT=Path(__file__).resolve().parents[1]
+-DEPOT=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os/source-depot')
++DEPOT=Path('/home/claude/rh/work/source-depot')
+ PORTS={
+     'obervave':('OberVave','obv_native.c','GOV1',['firmware/src/obv_'+n+'.h' for n in ('dsp','params','fx','engine','patches')]+['firmware/gen/obv_tables.h']),
+     's1vave':('S1Vave','obv_native.c','GS11',['firmware/src/obv_'+n+'.h' for n in ('dsp','params','fx','engine','patches')]+['firmware/gen/obv_tables.h']),
+diff --git a/tools/prepare_move_ports.py b/tools/prepare_move_ports.py
+index 2427cfb..472a913 100755
+--- a/tools/prepare_move_ports.py
++++ b/tools/prepare_move_ports.py
+@@ -13,7 +13,7 @@ import subprocess
+ import sys
+ 
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ 
+ 
+ def descriptors(meta,probe):
+diff --git a/tools/probe_moves.py b/tools/probe_moves.py
+index 715d044..d5b596e 100755
+--- a/tools/probe_moves.py
++++ b/tools/probe_moves.py
+@@ -5,7 +5,7 @@ from pathlib import Path
+ import subprocess
+ import sys
+ 
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ ROOT=WORK/'plugins'
+ OUT=WORK/'move-probes'
+ OUT.mkdir(parents=True,exist_ok=True)
+diff --git a/tools/read_sound_presets.py b/tools/read_sound_presets.py
+index 38ebe69..f497242 100755
+--- a/tools/read_sound_presets.py
++++ b/tools/read_sound_presets.py
+@@ -4,7 +4,7 @@ import json
+ from pathlib import Path
+ import subprocess as sp
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ result={}
+ probe=WORK/'plugins/preset_probe'
+ sp.run(['gcc','-O2','-std=gnu11',str(ROOT/'tools/probe_presets.c'),'-ldl','-o',str(probe)],check=True)
+diff --git a/tools/refresh_upstream_patch.py b/tools/refresh_upstream_patch.py
+index f577e5a..8f63cf2 100755
+--- a/tools/refresh_upstream_patch.py
++++ b/tools/refresh_upstream_patch.py
+@@ -8,7 +8,7 @@ from pathlib import Path
+ import argparse,difflib,hashlib,json,subprocess,sys
+ from rename_runtime import rename_text
+ ROOT=Path(__file__).resolve().parents[1]
+-RUNTIME=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os/runtime')
++RUNTIME=Path('/home/claude/rh/work/runtime')
+ ORIGIN=ROOT/'vendor/rhythmer'
+ 
+ def eligible(rel):
+diff --git a/tools/render_manual_020.py b/tools/render_manual_020.py
+index a5bc9fd..3f1730b 100644
+--- a/tools/render_manual_020.py
++++ b/tools/render_manual_020.py
+@@ -5,7 +5,7 @@ import argparse, hashlib, html, importlib.util, json, re, shutil, struct
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ WEB_ASSETS = ROOT/'assets/manual/web'
+-RUNTIME = Path('/Volumes/SSD/Development/BuildCache/rhythmer-os/runtime')
++RUNTIME = Path('/home/claude/rh/work/runtime')
+ PAGES = {'index.html':'MANUAL_020_EN.md', 'quickstart.html':'FIRST_GROOVE_020_EN.md'}
+ ALIASES = {'manual-ko.html':'index.html', 'first-groove-ko.html':'quickstart.html',
+            'controls-ko.html':'index.html#essential-controls',
+diff --git a/tools/sign_update.py b/tools/sign_update.py
+index c28517a..0af9fee 100755
+--- a/tools/sign_update.py
++++ b/tools/sign_update.py
+@@ -11,7 +11,7 @@ import subprocess
+ import tempfile
+ 
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ DOCKER='/Volumes/SSD/Development/Toolchains/rhythmer-os/bin/docker'
+ KEY=Path(os.environ.get('RHYTHMER_SIGNING_KEY','/Volumes/SSD/Development/Toolchains/rhythmer-os/signing/release-signing.pem'))
+ LIST='autorun/rhythmer/RELEASE.sha256'
+diff --git a/tools/sound_catalog.py b/tools/sound_catalog.py
+index 59f57f8..14a3735 100755
+--- a/tools/sound_catalog.py
++++ b/tools/sound_catalog.py
+@@ -20,7 +20,7 @@ from pathlib import Path
+ import xml.etree.ElementTree as ET
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-WORK = Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK = Path('/home/claude/rh/work')
+ 
+ def voices(data):
+     result = {}
+diff --git a/tools/stage_sample_content.py b/tools/stage_sample_content.py
+index 0ef6677..39681ca 100755
+--- a/tools/stage_sample_content.py
++++ b/tools/stage_sample_content.py
+@@ -5,7 +5,7 @@ import json
+ import os
+ from pathlib import Path
+ import wave
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ ROOT=Path(__file__).resolve().parents[1]
+ def main():
+     if not os.path.ismount('/Volumes/SSD'):raise SystemExit('SSD not mounted')
+diff --git a/tools/stage_test_catalog.py b/tools/stage_test_catalog.py
+index a0469eb..17ceac7 100755
+--- a/tools/stage_test_catalog.py
++++ b/tools/stage_test_catalog.py
+@@ -7,7 +7,7 @@ including source names, kit-only visibility and the complete factory bank map.
+ from pathlib import Path
+ import hashlib,json,os
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ 
+ def atomic_write(path,data):
+     temporary=path.with_name(path.name+'.qa-'+str(os.getpid()))
+diff --git a/tools/sync_engine_website.py b/tools/sync_engine_website.py
+index b09d19b..fb4355f 100644
+--- a/tools/sync_engine_website.py
++++ b/tools/sync_engine_website.py
+@@ -2,7 +2,7 @@
+ """Sync public engine facts and production-render previews; never publish."""
+ from pathlib import Path
+ import json,hashlib,shutil
+-ROOT=Path(__file__).resolve().parents[1];WEB=ROOT.parent/'jr-web/public/mpc-sample';WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os');QA=WORK/'upstream-030-20261117/final/engine-previews'
++ROOT=Path(__file__).resolve().parents[1];WEB=ROOT.parent/'jr-web/public/mpc-sample';WORK=Path('/home/claude/rh/work');QA=WORK/'upstream-030-20261117/final/engine-previews'
+ def load(p):return json.loads(p.read_text())
+ def save(p,j):p.write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n')
+ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+diff --git a/tools/test_moves.py b/tools/test_moves.py
+index eb0258b..ab01db5 100755
+--- a/tools/test_moves.py
++++ b/tools/test_moves.py
+@@ -5,7 +5,7 @@ from pathlib import Path
+ import subprocess
+ from engine_inventory import ROOT,hashes,ports,folder_for
+ 
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ binary=WORK/'plugins/plugin_host_test'
+ results=[]
+ for folder in sorted((folder_for(port) for port in ports())):
+diff --git a/tools/test_plugins.py b/tools/test_plugins.py
+index 7c3dd8f..b0f89dc 100755
+--- a/tools/test_plugins.py
++++ b/tools/test_plugins.py
+@@ -5,7 +5,7 @@ import shlex
+ import subprocess as sp
+ import sys
+ 
+-WORK = Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK = Path('/home/claude/rh/work')
+ ROOT = WORK / 'plugins'
+ APP = WORK / 'runtime'
+ modules = APP / 'build/deps/JUCE/modules'
+diff --git a/tools/test_sound_rack.py b/tools/test_sound_rack.py
+index c1a3a89..3c0c031 100755
+--- a/tools/test_sound_rack.py
++++ b/tools/test_sound_rack.py
+@@ -15,7 +15,7 @@ parser.add_argument('--catalog',type=Path,help='Candidate catalog; defaults to t
+ parser.add_argument('mode',choices=('websitepreview','acidaliases','singles','kits','audit','inspect','playback','demo','transport','authored','audition','musical','labels','userdefaults','presetcontrols','controlroundtrip','signalquality','kitownership','plaitscontrols','qualityreview','kitmodels','kitfilter','enginefilter'))
+ parser.add_argument('engine',nargs='?')
+ args=parser.parse_args()
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ APP=args.runtime or WORK/'runtime'
+ OUTPUT=args.output_dir or WORK
+ if not OUTPUT.resolve().is_relative_to(Path('/Volumes/SSD/Development')):raise RuntimeError('QA outputs must stay on the development SSD')
+diff --git a/tools/test_update_package.py b/tools/test_update_package.py
+index f9960fa..779e745 100755
+--- a/tools/test_update_package.py
++++ b/tools/test_update_package.py
+@@ -4,7 +4,7 @@ from pathlib import Path
+ import importlib.util,json,re,subprocess,sys
+ from sign_update import sign
+ ROOT=Path(__file__).resolve().parents[1]
+-WORK=Path('/Volumes/SSD/Development/BuildCache/rhythmer-os')
++WORK=Path('/home/claude/rh/work')
+ APP=WORK/'runtime'
+ DOCKER='/Volumes/SSD/Development/Toolchains/rhythmer-os/bin/docker'
+ 

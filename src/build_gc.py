@@ -1,5 +1,6 @@
 # Builds the three OM modules around the compiled plugin engines.  --x86 is not possible: engines are ARM64.
 import json,os,re,shutil,subprocess,sys,tarfile,pathlib
+import storemeta
 from functools import lru_cache
 P=pathlib.Path
 here=P(__file__).parent.resolve()
@@ -232,14 +233,7 @@ def main():
         m=dict(id=ident,name=name,abbrev=abbrev,version=VERSION,author='Moongriffin',description={'om_instruments':'Melodic instruments','om_drums':'Drum kits for a Drum Rack track','om_fx':'Effects'}[ident],api_version=2,dsp='dsp.so',capabilities=caps)
         if not fx:
             m['ui']='ui.js'
-            (root/'ui.js').write_text("""import {createSoundGeneratorUI} from '/data/UserData/schwung/shared/sound_generator_ui.mjs';
-const ui=createSoundGeneratorUI({moduleName:'%s',showPolyphony:false,showOctave:%s,
- drawCustom:(y)=>{const note=host_module_get_param('preset_note');if(note){print(2,y,note,1);y+=9;}return y;}});
-globalThis.init=ui.init;
-globalThis.tick=ui.tick;
-globalThis.onMidiMessageInternal=ui.onMidiMessageInternal;
-globalThis.onMidiMessageExternal=ui.onMidiMessageExternal;
-"""%(name,'true' if ident=='om_instruments' else 'false'))
+        storemeta.write(root,ident)
         (root/'module.json').write_text(json.dumps(m,indent=2))
         (root/'bank.h').unlink()
         with tarfile.open(out/f'{ident}-{VERSION}.tar.gz','w:gz') as tar:tar.add(root,arcname=ident)

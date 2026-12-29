@@ -225,7 +225,7 @@ OM is built on other people's open-source engines. Each release download carries
 
 ## Engines ported with mpc-sample-engine-ports
 
-Adapters and build recipes: [jazzyrhythmer/mpc-sample-engine-ports](https://github.com/jazzyrhythmer/mpc-sample-engine-ports) `ba0a99ff124b` (AGPL-3.0; each port keeps its upstream licence). For the OM build, its factory-data check was switched off and its build paths changed; the engines were not edited.
+Adapters and build recipes: [jazzyrhythmer/mpc-sample-engine-ports](https://github.com/jazzyrhythmer/mpc-sample-engine-ports) `ba0a99ff124b` (AGPL-3.0; each port keeps its upstream licence). For the OM build, its factory-data check was switched off and its build paths changed; the engines were not edited. Every change made to that repository is in [src/ports-om-changes.patch](src/ports-om-changes.patch); apply it to the commit above to rebuild.
 
 - [CS-1](https://github.com/twochannels/CS-1) `5dce8fadd3aa` (GPL)
 - [Elixir Kit](https://github.com/dmajka/elixir) `aadf74dbc972` (GPL)
@@ -241,5 +241,7 @@ Adapters and build recipes: [jazzyrhythmer/mpc-sample-engine-ports](https://gith
 - [S1Vave](https://github.com/AndrewGG88/S1Vave) `cfdfc06f77c8` (GPL)
 
 ## Recordings
+
+Drum kit "Studio" in Drumz: from DRSKit v1.0, (c) the DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng; kit by Jes Eiler), sfz version by kinwie, https://github.com/sfzinstruments/DrumGizmo.DRSKit, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed by GreasyCratez (selected, mixed, trimmed, equalised, levelled, packed). The other recordings carry their own credits files inside the packages.
 
 VSCO 2 Community Edition by Versilian Studios (CC0): https://github.com/sgossner/VSCO-2-CE
