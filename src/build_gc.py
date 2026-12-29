@@ -8,7 +8,7 @@ import names,knobs,cats,presets,more
 STAGE=P(__import__('os').environ.get('OM_PORTS_BUILT','/home/claude/rh/stage'));PORTSRC=P(__import__('os').environ.get('OM_PORTS_SRC','/home/claude/rh/src'))
 PORTNAMES=json.load(open(here.parent/'gc/portnames.json'))
 G=P(__import__('os').environ.get('OM_ENGINES','/home/claude/greasycratez'))
-VERSION='0.7.2'
+VERSION='0.7.3'
 BUILT=__import__('time').strftime('%Y-%m-%dT%H:%M:%SZ',__import__('time').gmtime())
 def run(*a):return subprocess.run(a,check=True,capture_output=True,text=True).stdout
 AUDIT=json.load(open(here.parent/'gc/audit.json'))
@@ -202,6 +202,11 @@ def main():
             for f in sorted((here/'samples').glob('*.omsb')):shutil.copy(f,s)
             (s/'SAMPLES.txt').write_text('Recordings: VSCO 2 Community Edition by Versilian Studios, CC0 1.0 (public domain).\nhttps://github.com/sgossner/VSCO-2-CE\n')
         (root/'bank.h').write_text(table)
+        # browser page for Schwung's Remote UI: every sound by category, and all of its controls
+        cats_=json.loads('['+re.search(r'categories\[\]=\{(.*?)\};',table).group(1)+']')
+        sounds=[[n,int(c)] for n,c in re.findall(r'^\{"([^"]*)","[^"]*","[^"]*",(\d+),',table,re.M)]
+        assert len(sounds)==count
+        (root/'web_ui.html').write_text((here/'web/web_ui.html').read_text().replace('__CATALOG__',json.dumps(dict(title=name.upper(),cats=cats_,sounds=sounds),separators=(',',':'))))
         run('aarch64-linux-gnu-gcc','-std=gnu11','-O2','-shared','-fPIC','-Wall','-Wno-unused-parameter',str(here/'host_gc.c'),'-o',str(root/'dsp.so'),'-DFX=%d'%fx,'-DBUILT="%s"'%BUILT,*(['-DLAYOUT="drums"','-DDRUMS=1'] if ident=='om_drums' else ['-DLAYOUT="chromatic"'] if ident=='om_instruments' else []),'-I'+str(root),'-I'+str(here),'-pthread','-ldl','-lm')
         if fx:shutil.copy(root/'dsp.so',root/(ident+'.so'))
         for lib in root.rglob('*.so'):

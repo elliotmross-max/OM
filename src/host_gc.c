@@ -52,6 +52,7 @@ typedef struct {
 #define LA 64
  float lw[LA],lh[LA],ld[LA][2],lr;int lp;          /* look-ahead limiter: 1.4 ms */
  float load,ceiling;int hot,rest,trips,cool,bad;unsigned stamp,held[128];time_t born;
+ int au_note,au_left;
  char pending[4096];     /* saved state waiting for its engine to load */
 } State;
 static intptr_t master(AEffect *e,int32_t op,int32_t i,intptr_t v,void*p,float f){
@@ -199,9 +200,17 @@ static void choose(State*s,int n,const char*state){
  atomic_store(&s->target,n);
  pthread_mutex_unlock(&s->lock);
 }
+static void send(AEffect*x,int a,int b,int c);
 static void set(void*ptr,const char*key,const char*v){
  State*s=ptr;
  s->rest=0;s->trips=0;
+ if(!FX&&!strcmp(key,"play")){        /* the browser page's keys and pads: one note, let go by itself */
+  char*end;long n=strtol(v,&end,10);
+  if(end==v||n<0||n>127||pthread_mutex_trylock(&s->lock))return;
+  if(s->au_left&&!s->held[s->au_note])send(s->live.fx,0x80,s->au_note,0);
+  s->au_note=(int)n;s->au_left=310;send(s->live.fx,0x90,(int)n,100);     /* 310 blocks = 0.9 s */
+  pthread_mutex_unlock(&s->lock);return;
+ }
  if(!strcmp(key,"preset")){int n=atoi(v);if(n>=0&&n<N&&n!=s->shown)choose(s,n,NULL);return;}
  if(!strcmp(key,"category")){
   int c=atoi(v);for(int i=0;i<N;i++)if(bank[i].cat==c){choose(s,i,NULL);break;}
@@ -370,6 +379,7 @@ static void render(void*ptr,int16_t*buf,int frames){
   if(s->rest>0)s->rest--;
   pthread_mutex_unlock(&s->lock);return;
  }
+ if(s->au_left&&!--s->au_left&&!s->held[s->au_note])send(x,0x80,s->au_note,0);
  uint64_t fp=flush_on();double began=cpu_now();int total=frames,broken=0;
  if(FX&&host_api&&host_api->get_clock_status)timeinfo.flags=(timeinfo.flags&~2)|(host_api->get_clock_status()==2?2:0);
  if(host_api&&host_api->get_bpm){float bpm=host_api->get_bpm();if(bpm>0)timeinfo.tempo=bpm;}
